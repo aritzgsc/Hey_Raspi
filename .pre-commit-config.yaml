@@ -1,0 +1,8 @@
+repos:
+  - repo: local
+    hooks:
+      - id: heyraspi-quality
+        name: Calidad de HEY RASPI
+        entry: python scripts/quality.py
+        language: system
+        pass_filenames: false

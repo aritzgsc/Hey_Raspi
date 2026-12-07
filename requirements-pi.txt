@@ -1,0 +1,21 @@
+# Perfil ARM64 de Raspberry Pi 5 / Debian Trixie. Adafruit distribuye un wheel lgpio
+# compatible con CPython 3.13+ y aarch64; el módulo importado sigue llamándose lgpio.
+fastapi==0.156.6
+uvicorn==0.54.0
+pydantic==2.14.1
+httpx==0.28.1
+jsonschema==4.26.0
+cryptography==50.0.2
+paho-mqtt==2.2.0
+python-telegram-bot==22.8
+sounddevice==0.5.6
+numpy==2.5.4
+onnxruntime==1.31.0
+sherpa-onnx==2.0.3
+tokenizers==0.23.3
+faster-whisper==1.2.1
+piper-tts==1.8.0
+websockets==17.3
+av==19.0.1
+gpiozero==2.0.1.post3
+adafruit-lgpio==0.2.2.0; sys_platform == "linux" and python_version >= "3.13" and platform_machine == "aarch64"

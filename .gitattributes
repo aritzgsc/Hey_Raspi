@@ -1,0 +1,12 @@
+# Mantener los scripts de despliegue ejecutables por el shell en Linux.
+*.sh text eol=lf
+/.githooks/* text eol=lf
+/deploy/systemd/* text eol=lf
+/deploy/mosquitto/* text eol=lf
+/deploy/nftables/* text eol=lf
+/deploy/heyraspi.env.example text eol=lf
+/Makefile text eol=lf
+
+# Lanzadores de Windows.
+*.cmd text eol=crlf
+

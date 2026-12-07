@@ -1,0 +1,32 @@
+[project]
+name = "heyraspi"
+version = "0.1.0"
+description = "Asistente doméstico local: entorno de desarrollo sin hardware"
+requires-python = ">=3.13"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-p no:cacheprovider"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S"]
+ignore = ["E501", "S101"]
+
+[tool.mypy]
+python_version = "3.13"
+files = ["src"]
+check_untyped_defs = true
+ignore_missing_imports = true
+
+# Los ejecutables de los comandos de desarrollo son locales y se invocan sin shell.
+[tool.ruff.lint.per-file-ignores]
+"scripts/*.py" = ["E402", "S603"]
+"bench/*.py" = ["E402", "S603", "S607"]
+"tests/**" = ["S603", "S106", "S310", "E402"]
