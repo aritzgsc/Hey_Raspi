@@ -1,0 +1,24 @@
+[plugin]
+name = "temporizador"
+version = "1.0.0"
+api = "1"
+entrypoint = "worker.py"
+dependencies = []
+
+[capabilities]
+request = ["scheduler.own", "notify.self"]
+
+[[tools]]
+name = "timer.set"
+risk = 0
+schema = "schemas/timer_set.json"
+
+[[tools]]
+name = "timer.cancel"
+risk = 0
+schema = "schemas/timer_cancel.json"
+
+[[tools]]
+name = "timer.list"
+risk = 0
+schema = "schemas/timer_list.json"

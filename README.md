@@ -6,6 +6,7 @@ Asistente doméstico local para Raspberry Pi 5. Integración por componentes del
 
 - Estructura Python, dependencias fijadas y configuración de entorno sin secretos.
 - Persistencia SQLite, identidad, permisos, inventario y simulación doméstica.
+- Catálogo de herramientas, cálculo, temporizadores, memoria, iluminación y lista de compra.
 
 ## Comprobaciones
 

@@ -284,6 +284,17 @@ def route(text: str, entities: dict[str, dict[str, Any]]) -> Proposal | None:
         raise ValueError("La petición debe tener entre 1 y 4000 caracteres")
     if t in {"hola", "buenos dias", "buenas tardes", "buenas noches"}:
         return Proposal("system.greeting", {})
+    if remembered := remember_request(text):
+        return remembered
+    if "que recuerdas" in t or t in {"memoria", "mis recuerdos"}:
+        return Proposal("memory.list", {})
+    if (prefix := timer_prefix(t)) and safe_action(t):
+        if timer := DURATION.fullmatch(t[prefix.end() :]):
+            multiplier = (
+                3600 if timer[2].startswith("hora") else 60 if timer[2].startswith("minuto") else 1
+            )
+            return Proposal("timer.set", {"seconds": spoken_int(timer[1]) * multiplier})
+        return None
     if any(x in t for x in ["que puedes hacer", "herramientas", "capacidades", "ayuda"]):
         return Proposal("system.capabilities", {})
     args: dict[str, Any] = {}
