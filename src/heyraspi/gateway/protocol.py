@@ -3,6 +3,8 @@
 from datetime import UTC, datetime
 from typing import Any, TypeGuard
 
+COMMAND_MAX_AGE_S = 15
+
 
 def timestamp(value: Any) -> datetime | None:
     if not isinstance(value, str) or not 10 <= len(value) <= 40:
@@ -13,6 +15,10 @@ def timestamp(value: Any) -> datetime | None:
     except ValueError:
         return None
 
+
+def fresh(value: Any, max_age: float) -> bool:
+    parsed = timestamp(value)
+    return parsed is not None and -5 <= (datetime.now(UTC) - parsed).total_seconds() <= max_age
 
 
 def valid_state(

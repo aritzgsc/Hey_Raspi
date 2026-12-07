@@ -1,0 +1,9 @@
+user heyraspi-gateway
+topic read heyraspi/v1/nodes/#
+topic write heyraspi/v1/nodes/+/cmd/#
+
+pattern read heyraspi/v1/nodes/%u/cmd/#
+pattern write heyraspi/v1/nodes/%u/state/#
+pattern write heyraspi/v1/nodes/%u/telemetry/#
+pattern write heyraspi/v1/nodes/%u/ack/#
+pattern write heyraspi/v1/nodes/%u/availability
