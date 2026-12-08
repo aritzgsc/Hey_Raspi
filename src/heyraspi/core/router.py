@@ -319,6 +319,105 @@ def route(text: str, entities: dict[str, dict[str, Any]]) -> Proposal | None:
     return Proposal(tool, {"entity_id": candidates[0]["entity_id"], **args})
 
 
+def news_request(text: str) -> Proposal | None:
+    """Extrae el tema y el periodo de una petición de titulares independiente."""
+    raw = " ".join(text.strip(" .¿?¡!").split())
+    raw = strip_courtesy(raw)
+    plain = action_text(raw)
+    if re.search(r"\b(?:mi|mis|luego|despues|excepto|pero|contrasena)\b", plain) or COMPOUND.search(
+        plain
+    ):
+        return None
+    pattern = (
+        r"(?:(?:me (?:puedes|podrias) |(?:puedes|podrias) )?"
+        r"(?:dime|dame|cuentame|lee(?:me)?|busca(?:me|rme|r)?|muestra(?:me)?|resume(?:me)?|quiero (?:saber|ver|leer))\s+)?"
+        r"(?:(?:cuales son|que hay en|que)\s+)?(?:(?:las|los|algunas|algunos)\s+)?"
+        r"(?:(?:ultimas|ultimos|principales)\s+)?(?:noticias|titulares|novedades)"
+        r"(?: (?:hay|tienes|recientes|actuales|mas recientes))?(?P<tail>.*)"
+    )
+    match = re.fullmatch(pattern, plain)
+    if not match:
+        return None
+    tail = raw[match.start("tail") :].strip(" ,")
+    period = None
+    for token, stamp in [
+        (r"(?:últimos|ultimos) (?:7|siete) d[ií]as", "last7"),
+        (r"(?:últimos|ultimos) (?:30|treinta) d[ií]as", "last30"),
+        (r"esta semana", "week"),
+        (r"este mes", "month"),
+        (r"ayer", "yesterday"),
+        (r"hoy|ahora|última hora", "today"),
+    ]:
+        new = re.sub(r"\b(?:(?:de|del|en) (?:los )?)?(?:" + token + r")\b", "", tail, flags=re.I)
+        if new != tail:
+            period = stamp
+            tail = " ".join(new.split())
+            break
+    if action_text(tail) in {"del dia", "de la jornada"}:
+        tail, period = "", period or "today"
+    topic = re.fullmatch(r"(?:sobre|de|del|en|acerca de|relacionad[oa]s con)\s+(.+)", tail, re.I)
+    if tail and (not topic or len(topic[1]) > 100):
+        return None
+    args = {"topic": topic[1]} if topic else {}
+    if period:
+        args["period"] = period
+    return Proposal("news.headlines", args)
+
+
+def weather_request(text: str) -> Proposal | None:
+    raw = " ".join(text.strip(" ¿?¡!.").split())
+    raw = strip_courtesy(raw)
+    plain = normalize(raw)
+    head = re.match(
+        r"^(?:(?:dime|dame|consulta|mira|muestrame) )?(?:(?:el |la )?prevision(?: meteorologica)?|(?:el )?que tiempo (?:hace|hara|habra|va a hacer)|como (?:esta|estara) el tiempo|"
+        r"que temperatura (?:hace|hay|habra)|a cuantos grados estamos|va a llover|"
+        r"llovera|necesitare (?:un |llevar )?paraguas|(?:el )?(?:tiempo|pronostico)(?: meteorologico)?)\b",
+        plain,
+    )
+    if not head:
+        return None
+    tail = raw[head.end() :].strip()
+    day = re.search(r"\b(?:(?:de|para)\s+)?(pasado ma[ñn]ana|ma[ñn]ana|hoy|ahora)\b", tail, re.I)
+    period = {
+        "pasado manana": "day_after_tomorrow",
+        "manana": "tomorrow",
+        "hoy": "today",
+        "ahora": "now",
+    }.get(
+        normalize(day[1]) if day else "",
+        "today"
+        if re.search(r"llover|paraguas|hara|pronostico|habra|prevision", plain[: head.end()])
+        else "now",
+    )
+    if day:
+        tail = " ".join((tail[: day.start()] + " " + tail[day.end() :]).split())
+    args = {"period": period}
+    if tail and normalize(tail) not in {"en casa", "en mi casa"}:
+        place = re.fullmatch(r"(?:en|de|para)\s+([^\W\d_][\w ,.'’-]{0,78})", tail, re.I)
+        if (
+            not place
+            or place[1].count(",") > 1
+            or normalize(place[1]).startswith(
+                (
+                    "el salon",
+                    "la cocina",
+                    "el dormitorio",
+                    "mi ",
+                    "la habitacion",
+                    "el despacho",
+                    "el exterior",
+                )
+            )
+            or re.search(
+                r"\b(?:y|luego|despues|dime|busca|apaga|enciende|pon|mi|mis|me|si|domingo|lunes|martes|miercoles|jueves|viernes|sabado|semana|tarde|noche|manana|ayer)\b",
+                normalize(place[1]),
+            )
+        ):
+            return None
+        args["location"] = place[1].strip(" ,")
+    return Proposal("weather.current", args)
+
+
 MONTHS = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 CALENDAR_DATE = re.compile(
     r"\b(?:el\s+)?(?:(?P<iso>\d{4}-\d{2}-\d{2})|(?P<day>\d{1,2})(?:/"
