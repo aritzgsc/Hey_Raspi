@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title · Raspi</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/dashboard.css">
+  <link rel="stylesheet" href="/static/calendar-result.css">
+</head>
+<body class="calendar-return" data-theme="$theme">
+  <main class="calendar-result" data-result="$result" aria-labelledby="calendar-title">
+    <div class="calendar-result-copy">
+      <a class="brand" href="/" aria-label="Inicio de Raspi">
+        <span class="brand-leaf" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>raspi</span>
+      </a>
+      <div class="calendar-result-body">
+        <span class="calendar-result-mark" aria-hidden="true">$mark</span>
+        <h1 id="calendar-title">$title</h1>
+        <p>$message</p>
+        <a class="calendar-return-link" href="/#Conexiones">$action <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <img class="calendar-result-art" src="/static/studio-connections.webp" alt="">
+  </main>
+</body>
+</html>
