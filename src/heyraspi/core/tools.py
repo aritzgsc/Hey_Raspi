@@ -71,6 +71,15 @@ TOOLS: dict[str, dict[str, Any]] = {
         ),
         "handler": calculate_tool,
     },
+    "knowledge.search": {
+        "risk": 1,
+        "mutates": False,
+        "description": "Busca fragmentos de documentación local indexada sobre el proyecto o conceptos técnicos. Usar para recuperar fuentes antes de explicar. No consulta Internet ni sustituye datos actuales.",
+        "schema": schema(
+            {"query": {"type": "string", "minLength": 1, "maxLength": 300}},
+            ["query"],
+        ),
+    },
     "memory.remember": {
         "risk": 0,
         "schema": schema({"text": {"type": "string", "minLength": 1, "maxLength": 2000}}, ["text"]),
@@ -166,6 +175,36 @@ TOOLS: dict[str, dict[str, Any]] = {
                 {"symbol": {"type": "string", "pattern": r"^[A-Za-z0-9.:-]{1,20}$"}}, ["symbol"]
             ),
         },
+    "calendar.agenda": {
+            "risk": 0,
+            "description": "Ver las próximas citas del calendario personal conectado",
+            "schema": schema(
+                {
+                    "period": {
+                        "enum": [
+                            "today",
+                            "tomorrow",
+                            "day_after_tomorrow",
+                            "week",
+                            "next_week",
+                            "weekend",
+                            "lunes",
+                            "martes",
+                            "miércoles",
+                            "jueves",
+                            "viernes",
+                            "sábado",
+                            "domingo",
+                        ]
+                    },
+                    "daypart": {"enum": ["morning", "afternoon", "evening"]},
+                    "date": {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$"},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 5},
+                    "query": {"type": "string", "minLength": 1, "maxLength": 80},
+                },
+                [],
+            ),
+        },
     "lights.set": {
     "risk": 1,
     "announce_result": True,
@@ -253,6 +292,7 @@ DESCRIPTIONS = {
     "news.headlines": "Solo para noticias, titulares o actualidad pedidos; no para explicar un concepto estable. Consulta el medio de Ajustes y amplía la búsqueda a otras publicaciones si falta el tema o periodo. Si se pide un tema, pasa topic con sus palabras clave. Devuelve titular, extracto, fecha y source_id. Resume los hechos; amplía con web.read si el extracto no basta.",
     "weather.current": "Solo meteorología EXTERIOR solicitada: lluvia, previsión, viento, temperatura exterior, paraguas. location es la localidad real pedida; omítela para la ubicación geográfica configurada. period según el día pedido. Nunca uses el nombre de la casa, una habitación, un sensor o una palabra sin intención como localidad. Para interiores usa sensor.read.",
     "stocks.quote": "Consulta symbol (símbolo bursátil, por ejemplo AAPL) en Alpha Vantage. Devuelve cotización y fecha de sesión; puede tener retraso. Requiere clave en Ajustes.",
+    "calendar.agenda": "Lee las citas del Google Calendar de esta persona. period limita al día o semana pedidos. date permite una fecha ISO concreta en lugar de period. limit=1 para la próxima cita. Requiere conexión personal y permiso de voz en Ajustes. Es lectura, no crea ni modifica eventos.",
 }
 for _name, _description in DESCRIPTIONS.items():
     TOOLS[_name]["description"] = _description

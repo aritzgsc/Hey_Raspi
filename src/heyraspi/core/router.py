@@ -436,3 +436,174 @@ def calendar_day(match: re.Match) -> str:
     year = match["year"] or match["longyear"]
     next_year = today.year + ((month, day) < (today.month, today.day))
     return date(int(year) if year else next_year, month, day).isoformat()
+
+
+def calendar_request(text: str) -> Proposal | None:
+    phrase = action_text(text)
+    if stamp := CALENDAR_DATE.search(phrase):
+        rest = phrase[: stamp.start()] + "hoy" + phrase[stamp.end() :]
+        if CALENDAR_DATE.search(rest):
+            return None
+        base = calendar_request(rest)
+        if not base:
+            return None
+        try:
+            exact = calendar_day(stamp)
+        except ValueError:
+            return Proposal("assistant.clarify", {"text": "¿Qué fecha válida quieres consultar?"})
+        return Proposal(
+            "calendar.agenda",
+            {**{k: v for k, v in base.args.items() if k != "period"}, "date": exact},
+        )
+    scope = re.search(
+        r"\b(?:(?:para|de) )?(?:la |el |este )?(pasado manana|manana|hoy|esta semana|"
+        r"proxima semana|semana que viene|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b",
+        phrase,
+    )
+    if scope:
+        phrase = " ".join((phrase[: scope.start()] + " " + phrase[scope.end() :]).split())
+    phrase = re.sub(
+        r"^(?:(?:me )?(?:puedes|podrias) (?:decir(?:me)?|mostrarme|consultar)|dime|muestrame|ensename|consulta|lee|abre) ",
+        "",
+        phrase,
+    )
+    appointment = re.fullmatch(
+        r"(?:cuando (?:tengo|es)|a que hora (?:tengo|es)|tengo|hay) "
+        r"(?:(?:mi|la|una|alguna) )?(?:cita|reunion|visita) con "
+        r"([a-z][a-z '-]{0,58})",
+        phrase,
+    )
+    if appointment and re.search(
+        r"\b(?:y|luego|excepto|pero|para|si|no|despues|el lunes|el martes)\b", appointment[1]
+    ):
+        return None
+    if (
+        not appointment
+        and not re.fullmatch(
+            r"(?:(?:que (?:tengo|hay)(?: (?:programado|previsto|pendiente|apuntado))?(?: en (?:mi|la|el) (?:agenda|calendario))?)|"
+            r"(?:tengo algo)|(?:que |tengo (?:alguna? )?)(?:citas?|eventos?|reuniones|reunion)(?: tengo)?|"
+            r"(?:(?:cuando|a que hora|cual) es )?mi (?:siguiente|proxima|proximo) (?:cita|evento|reunion)|"
+            r"(?:(?:mi|la|el) )?(?:agenda|calendario)(?: (?:de|para))?|(?:mis|las) (?:citas|reuniones|proximas citas))",
+            phrase,
+        )
+        or phrase == "que hay"
+        or (phrase in {"que tengo", "tengo algo"} and not scope)
+    ):
+        return None
+    args = {}
+    if appointment:
+        raw = " ".join(text.strip(" ¿?¡!.").split())
+        contact = appointment[1].strip()
+        match = re.search(r"\bcon\s+", raw, re.I)
+        args["query"] = raw[match.end() : match.end() + len(contact)] if match else contact
+        args["limit"] = 1
+    if scope:
+        args["period"] = {
+            "hoy": "today",
+            "manana": "tomorrow",
+            "pasado manana": "day_after_tomorrow",
+            "esta semana": "week",
+            "proxima semana": "next_week",
+            "semana que viene": "next_week",
+            "miercoles": "miércoles",
+            "sabado": "sábado",
+        }.get(scope[1], scope[1])
+    if re.search(r"\bmi (?:siguiente|proxima|proximo)\b", phrase):
+        args["limit"] = 1
+    return Proposal("calendar.agenda", args)
+
+
+def source_shortcut(text: str) -> Proposal | None:
+    """Consultas independientes con argumentos delimitados en el texto."""
+    text = re.sub(
+        r"^(?:(?:oye|hey)[, ]+)?(?:raspi[, ]+)?(?:por (?:favor|fa)[, ]+)?",
+        "",
+        text.strip(" ¿?¡!"),
+        flags=re.I,
+    ).strip()
+    t = action_text(text)
+    search = re.fullmatch(
+        r"(?:(?:(?:me )?(?:puedes|podr[ií]as)|quiero que) )?(?:busca(?:me|r|rme|s)?|búscame|investiga[r]?|mir[ae](?:r|s)?|consulta[r]?|comprueba|comprobar) (?:en |por )(?:internet|la web|la red|l[ií]nea)(:?)\s+(.{1,600})",
+        text.strip(),
+        re.I,
+    )
+    if search and (search[1] or not re.search(r"[,;]|\b(?:y|luego|despues|ademas|mi|mis)\b", t)):
+        return Proposal("web.search", {"query": search[2]})
+    public_lookup = re.fullmatch(
+        r"(?:(?:(?:me )?(?:puedes|podr[ií]as) )?(?:buscar(?:me)?|b[uú]sca(?:me)?|investigar?)"
+        r" (?:informaci[oó]n (?:sobre|acerca de)|en (?:internet|la web))|"
+        r"(?:(?:dame|quiero) )?informaci[oó]n (?:sobre|acerca de))\s+(.{1,600})",
+        text.strip(" ¿?¡!."),
+        re.I,
+    )
+    if (
+        public_lookup
+        and not COMPOUND.search(t)
+        and not re.search(
+            r"[,;]|\b(?:luego|despues|ademas|mi|mis|recuerdos|contrasena)\b|\by (?:dime|busca|borra|lee|reproduce|envia|guarda)\b",
+            t,
+        )
+    ):
+        return Proposal("web.search", {"query": public_lookup[1].strip()})
+    recall = re.fullmatch(
+        r"(?:qu[eé] (?:recuerdas|sabes|tienes guardado) (?:sobre|de)|"
+        r"recu[eé]rdame (?:lo que sabes de|cu[aá]l es)|cu[aá]l es mi|"
+        r"c[oó]mo se llama mi)\s+(.{1,100})",
+        text.strip(" ¿?¡!."),
+        re.I,
+    )
+    if recall and not re.search(
+        r"\b(?:agenda|calendario|proxim[oa]|siguiente|cita|evento|reunion|temporizador|hoy|manana|tiempo|y|luego|pero)\b|[,;]",
+        t,
+    ):
+        return Proposal(
+            "memory.list", {} if action_text(recall[1]) == "mi" else {"query": recall[1]}
+        )
+    if t == "como me llamo":
+        return Proposal("memory.list", {"query": "mi nombre"})
+    return weather_request(text) or calendar_request(text) or news_request(text)
+
+
+def information_intent(text: str) -> Proposal | None:
+    t = action_text(text)
+    if re.search(r"\b(?:musica|cancion|canciones)\b", t) and safe_action(t):
+        if re.match(r"^(?:para|deten|pausa|quita|silencia)", t):
+            return Proposal("media.stop", {})
+        if re.match(r"^(?:pon(?:me)?|reproduce|escuchar|quiero escuchar)", t):
+            query = re.sub(
+                r"^(?:pon(?:me)?|reproduce|escuchar|quiero escuchar)\s+(?:la |algo de )?(?:musica|cancion)?\s*",
+                "",
+                t,
+            )
+            return Proposal("media.play", {"query": query})
+    if bound := weather_request(text) or calendar_request(text):
+        return bound
+    if news := news_request(text):
+        return news
+    from heyraspi.core.read_intent import bind_read, read_hint
+
+    if domain := read_hint(text):
+        reading = bind_read(domain, text)
+        return reading if reading and reading.tool == domain else None
+    if re.search(r"\b(?:cotiza|cotizacion|bolsa|acciones|stocks)\b", t):
+        symbols = {
+            "apple": "AAPL",
+            "microsoft": "MSFT",
+            "tesla": "TSLA",
+            "nvidia": "NVDA",
+            "google": "GOOGL",
+        }
+        ticker = next((symbol for company, symbol in symbols.items() if company in t), None)
+        if not ticker:
+            match = re.search(r"\b[A-Z]{2,6}\b", text)
+            ticker = match[0] if match else None
+        if ticker:
+            return Proposal("stocks.quote", {"symbol": ticker})
+        return None
+    search = re.match(r"(?:busca(?:me)?|investiga|consulta|averigua)\s+(?:en internet\s+)?(.+)", t)
+    if search and not LIGHT_TOPIC.search(t):
+        query = re.sub(
+            r"^(?:las?|los?)\s+(?:caracteristicas|especificaciones)\s+(?:de|del)\s+", "", search[1]
+        )
+        return Proposal("web.search", {"query": query})
+    return None
