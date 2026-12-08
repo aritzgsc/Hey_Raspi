@@ -9,6 +9,7 @@ Asistente doméstico local para Raspberry Pi 5. Integración por componentes del
 - Catálogo de herramientas, cálculo, temporizadores, memoria, iluminación y lista de compra.
 - Contratos de inferencia local, evaluación de condiciones y compilación de planes.
 - Transporte MQTT y GPIO, consultas públicas, conocimiento local y calendario.
+- Motor de ejecución, agente, comunicación IPC, voz y canales.
 
 ## Comprobaciones
 
