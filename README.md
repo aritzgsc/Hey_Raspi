@@ -10,11 +10,20 @@ Asistente doméstico local para Raspberry Pi 5. Integración por componentes del
 - Contratos de inferencia local, evaluación de condiciones y compilación de planes.
 - Transporte MQTT y GPIO, consultas públicas, conocimiento local y calendario.
 - Motor de ejecución, agente, comunicación IPC, voz y canales.
+- API, panel web, constructor, navegador y lanzadores para Windows y Raspberry Pi.
 
 ## Comprobaciones
 
 Python 3.13 o posterior. Las pruebas requieren el entorno correspondiente a los módulos integrados.
 
-Este estado contiene componentes para integración y revisión; no representa aún una aplicación completa.
+Entorno de desarrollo con simulación:
+
+```powershell
+.\make.cmd setup
+$env:HEYRASPI_TRANSPORT = "memory"
+.\arrancar.cmd
+```
+
+Las pruebas de Raspberry Pi y ESP32 requieren el montaje y las dependencias del sistema.
 
 No subir `.env`, `.local`, credenciales, modelos descargados ni datos personales.
