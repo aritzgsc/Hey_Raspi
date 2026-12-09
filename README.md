@@ -13,6 +13,7 @@ Asistente doméstico local para Raspberry Pi 5. Integración por componentes del
 - API, panel web, constructor, navegador y lanzadores para Windows y Raspberry Pi.
 - Pruebas de núcleo, interfaz, hardware, recorridos y banco de rendimiento.
 - [Arquitectura](ARCHITECTURE.md) y [documentación técnica](docs/README.md).
+- [Guía de instalación](docs/DEPLOYMENT.md), [guía de uso](docs/USER_GUIDE.md), [seguridad](SECURITY.md) y [primeros pasos](docs/GETTING_STARTED.md).
 
 ## Comprobaciones
 
