@@ -1,0 +1,315 @@
+/* Maqueta a la luz del día, con el plano editable debajo del mismo control de cámara. */
+[hidden] {
+  display: none !important;
+}
+.house-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 51% 43%, #f5eadb 12%, #e5d8c4 65%, #c8bca9 100%);
+  color: #433b31;
+}
+.house-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(#86796960 0.8px, transparent 0.9px);
+  background-size: 12px 12px;
+  mask-image: linear-gradient(125deg, #0008, transparent 64%);
+  z-index: -1;
+}
+.stage-top,
+.stage-bottom {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px 18px;
+  pointer-events: none;
+}
+.stage-top button,
+.stage-bottom button {
+  pointer-events: auto;
+}
+.stage-source,
+.orbit-hint {
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+.stage-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.stage-source::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: #91704d;
+  transform: rotate(45deg);
+  border-radius: 2px;
+}
+.stage-bottom .orbit-hint {
+  color: #655a4c;
+}
+.model-buttons {
+  display: flex;
+  gap: 4px;
+}
+.house-stage button {
+  border-color: #c5b8a4;
+  color: #413d33;
+  background: #fcf7eaeb;
+}
+.model-buttons button {
+  width: 34px;
+  min-height: 34px;
+  height: 34px;
+  font-size: 1.1rem;
+  padding: 0;
+  border-radius: 50%;
+}
+.stage-bottom button {
+  border-radius: 30px;
+  min-height: 34px;
+  padding: 0.4rem 0.8rem;
+}
+.stage-bottom button svg {
+  width: 16px;
+}
+.model-viewport {
+  position: relative;
+  min-width: 0;
+  min-height: 240px;
+  height: clamp(250px, 39vh, 570px);
+}
+.model-viewport canvas {
+  position: absolute;
+  display: block;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  outline-offset: -4px;
+}
+.model-viewport canvas:active {
+  cursor: grabbing;
+}
+.model-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.house-stage .model-pin {
+  pointer-events: auto;
+  position: absolute;
+  transform: translate(-50%, -100%);
+  display: grid;
+  place-content: center;
+  min-height: 31px;
+  width: 31px;
+  height: 31px;
+  padding: 0;
+  color: #35554a;
+  background: #f3f6e8;
+  border: 2px solid #fff;
+  box-shadow: 0 3px 8px #41372e40;
+  border-radius: 50% 50% 50% 7px;
+}
+.house-stage .model-pin.is-lit {
+  color: #734a13;
+  background: #ffdd88;
+  box-shadow:
+    0 0 0 6px #ffcc633b,
+    0 4px 10px #634c2e42;
+}
+.model-pin svg {
+  width: 15px;
+  height: 15px;
+}
+.stage-message {
+  position: absolute;
+  z-index: 3;
+  bottom: 48px;
+  left: 12px;
+  right: 12px;
+  margin: 0 auto;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  background: #fff8e8;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 0.78rem;
+}
+.model-fallback {
+  background: url('/static/casa.webp') center/contain no-repeat;
+  display: grid;
+  place-items: end center;
+}
+.view-hero.studio-plan-heading {
+  display: block;
+  min-height: 0;
+  padding: 16px 0 12px;
+  margin: 0;
+  border: 0;
+  background: none;
+}
+.studio-plan-heading h1 {
+  margin: 0;
+  font-size: clamp(2.1rem, 4vw, 3.6rem);
+}
+.linked-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  display: grid;
+  gap: 7px;
+}
+.linked-panel h3 {
+  margin: 0;
+}
+.linked-panel a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.plan-toolbar,
+.model-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.plan-toolbar .plan-angles {
+  position: static;
+  padding: 0;
+  display: flex;
+}
+.spatial-workspace .model-viewport {
+  height: clamp(280px, 46vh, 660px);
+}
+.spatial-workspace .model-actions {
+  margin: 0;
+  padding: 9px 13px;
+  justify-content: flex-start;
+}
+.model-actions button {
+  font-size: 0.78rem;
+  min-height: 33px;
+  padding: 0.4rem 0.7rem;
+}
+.model-actions svg {
+  width: 15px;
+  height: 15px;
+}
+.layer-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.layer-choice input {
+  width: 18px;
+  height: 18px;
+}
+.layer-choice small {
+  margin-left: auto;
+}
+.layer-choice svg {
+  width: 18px;
+}
+.scan-form label {
+  display: grid;
+  gap: 8px;
+}
+@keyframes scene-arrival {
+  from {
+    opacity: 0.35;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sheet-arrival {
+  from {
+    transform: translateY(25vh);
+    opacity: 0.25;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes reveal-data {
+  from {
+    transform: translateY(7px);
+    opacity: 0.2;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not([data-motion='off']) .house-stage canvas {
+    animation: scene-arrival 0.55s cubic-bezier(0.18, 0.72, 0.23, 1) both;
+  }
+  body:not([data-motion='off'])[data-entry='chat'] .chat-stage {
+    animation: sheet-arrival 0.42s cubic-bezier(0.18, 0.8, 0.28, 1) both;
+  }
+  body:not([data-motion='off'])[data-entry='plan'] .spatial-workspace {
+    animation: scene-arrival 0.45s cubic-bezier(0.18, 0.8, 0.28, 1) both;
+  }
+}
+
+.model-buttons .wall-modes {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #85988c;
+  border-radius: 9px;
+  background: #e4e8dd;
+  align-self: center;
+}
+.model-buttons .wall-modes button {
+  width: auto;
+  line-height: 1.2;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  min-width: 0;
+  height: auto;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  color: #365248;
+  background: transparent;
+}
+.model-buttons .wall-modes button[aria-pressed='true'] {
+  background: #315547;
+  color: #fff;
+}
+@media (max-width: 520px) {
+  .stage-top {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .model-buttons .wall-modes button {
+    padding: 4px 5px;
+  }
+}
