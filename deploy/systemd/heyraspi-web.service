@@ -1,0 +1,30 @@
+# SIN PROBAR EN HARDWARE
+[Unit]
+Description=HEY RASPI local panel
+After=heyraspi-core.service
+Requires=heyraspi-core.service
+
+[Service]
+Type=simple
+User=heyraspi-web
+Group=heyraspi
+WorkingDirectory=/opt/heyraspi
+EnvironmentFile=/etc/heyraspi/heyraspi.env
+Environment=PYTHONPATH=/opt/heyraspi/src
+ExecStart=/opt/heyraspi/.venv/bin/python -m uvicorn heyraspi.web.app:create_app --factory --host 127.0.0.1 --port 8765 --no-access-log
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=200M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+UMask=0007
+ReadWritePaths=/var/lib/heyraspi
+RestrictSUIDSGID=yes
+LockPersonality=yes
+Restart=on-failure
+RestartSec=3
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

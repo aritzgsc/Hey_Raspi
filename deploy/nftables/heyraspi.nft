@@ -1,0 +1,14 @@
+# SIN PROBAR EN HARDWARE. Reemplaza la subred por la LAN real antes de aplicar.
+# No se vacía el cortafuegos existente. Revisa también reglas y política previas.
+define LAN4 = 192.168.1.0/24
+table inet heyraspi {
+  chain input {
+    type filter hook input priority 10; policy drop;
+    iifname "lo" accept
+    ct state established,related accept
+    ip saddr $LAN4 tcp dport { 22, 8765 } accept
+    ip saddr $LAN4 udp dport 5353 accept
+    ip protocol icmp accept
+    meta l4proto ipv6-icmp accept
+  }
+}

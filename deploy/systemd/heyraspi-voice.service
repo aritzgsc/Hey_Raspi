@@ -1,0 +1,31 @@
+# SIN PROBAR EN HARDWARE. No se habilita sin un modelo propio validado.
+[Unit]
+Description=HEY RASPI local voice
+After=heyraspi-core.service sound.target
+Requires=heyraspi-core.service
+ConditionPathExists=/etc/heyraspi/voice-approved
+
+[Service]
+Type=simple
+User=heyraspi-voice
+Group=heyraspi
+SupplementaryGroups=audio
+WorkingDirectory=/opt/heyraspi
+EnvironmentFile=/etc/heyraspi/heyraspi.env
+ExecStart=/opt/heyraspi/.venv/bin/python scripts/voice_daemon.py
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=650M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+UMask=0007
+ReadWritePaths=/var/lib/heyraspi
+RestrictSUIDSGID=yes
+LockPersonality=yes
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,27 @@
+# SIN PROBAR EN HARDWARE. Una instancia por conexión del socket Unix.
+[Unit]
+Description=HEY RASPI timer worker
+CollectMode=inactive-or-failed
+
+[Service]
+Type=exec
+User=heyraspi-plugin
+Group=nogroup
+WorkingDirectory=/opt/heyraspi
+ExecStart=/opt/heyraspi/.venv/bin/python -I /opt/heyraspi/src/heyraspi/plugins/temporizador/worker.py
+StandardInput=socket
+StandardOutput=socket
+StandardError=null
+LoadCredential=timer.token:/etc/heyraspi/timer.token
+NoNewPrivileges=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+InaccessiblePaths=/var/lib/heyraspi /etc/heyraspi
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=64M
+CPUQuota=20%
+RuntimeMaxSec=6s
+UMask=0077

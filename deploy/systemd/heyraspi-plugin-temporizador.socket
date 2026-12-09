@@ -1,0 +1,15 @@
+# SIN PROBAR EN HARDWARE. No abre puertos IP.
+[Unit]
+Description=HEY RASPI timer Unix socket
+
+[Socket]
+ListenStream=/run/heyraspi-timer.sock
+Accept=yes
+MaxConnections=4
+SocketUser=heyraspi-core
+SocketGroup=heyraspi
+SocketMode=0660
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

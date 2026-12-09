@@ -1,0 +1,29 @@
+# SIN PROBAR EN HARDWARE
+[Unit]
+Description=HEY RASPI core
+After=network.target
+
+[Service]
+Type=simple
+User=heyraspi-core
+Group=heyraspi
+WorkingDirectory=/opt/heyraspi
+EnvironmentFile=/etc/heyraspi/heyraspi.env
+ExecStart=/opt/heyraspi/.venv/bin/python scripts/core_service.py
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=400M
+MemoryHigh=320M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+UMask=0007
+ReadWritePaths=/var/lib/heyraspi
+RestrictSUIDSGID=yes
+LockPersonality=yes
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
