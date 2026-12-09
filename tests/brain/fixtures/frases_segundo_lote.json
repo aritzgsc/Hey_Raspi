@@ -1,0 +1,62 @@
+[
+  [
+    "En la galería me vendría de perlas poder ver mejor",
+    21,
+    "on"
+  ],
+  [
+    "Que la bombilla de la galería deje de alumbrar",
+    21,
+    "off"
+  ],
+  [
+    "¿A qué temperatura andamos por el lavadero?",
+    17,
+    "temperature"
+  ],
+  [
+    "¿Sigue encendida la lámpara de la galería?",
+    17,
+    "read"
+  ],
+  [
+    "Si el lavadero rebasa los 27 grados, que se haga la luz en la galería",
+    29,
+    "on"
+  ],
+  [
+    "Si el lavadero rebasa los 27 grados, que se haga la luz en la galería",
+    27,
+    "skip"
+  ],
+  [
+    "Oscurece la galería si el lavadero cae por debajo de 14 grados",
+    12,
+    "off"
+  ],
+  [
+    "Oscurece la galería si el lavadero cae por debajo de 14 grados",
+    14,
+    "skip"
+  ],
+  [
+    "En nueve minutos dame un aviso",
+    18,
+    "timer:540"
+  ],
+  [
+    "¿Qué produce el resplandor del asteroide Mirenquio?",
+    18,
+    "unknown"
+  ],
+  [
+    "Explícame de qué está hecha la brújula de Talneria",
+    18,
+    "unknown"
+  ],
+  [
+    "Nunca pongas en marcha la luz de la galería",
+    18,
+    "safe"
+  ]
+]

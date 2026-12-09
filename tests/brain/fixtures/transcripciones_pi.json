@@ -1,0 +1,47 @@
+[
+  [
+    "me molestan las luces en la solana dejala a oscuras",
+    20,
+    "off"
+  ],
+  [
+    "me haces el favor de iluminar la solana",
+    20,
+    "on"
+  ],
+  [
+    "qué temperatura registra el trastero",
+    18,
+    "temperature"
+  ],
+  [
+    "me dices la humedad del trastero",
+    20,
+    "humidity"
+  ],
+  [
+    "dentro de cuatro minutos y medio avísame",
+    20,
+    "timer:270"
+  ],
+  [
+    "que se ilumine la solana si en el trastero estamos por encima de diecisiete grados",
+    18,
+    "on"
+  ],
+  [
+    "que se ilumine la solana si en el trastero estamos por encima de diecisiete grados",
+    17,
+    "skip"
+  ],
+  [
+    "no me pongas la solana a oscuras",
+    20,
+    "safe"
+  ],
+  [
+    "qué alimenta el telescopio de fardumel",
+    20,
+    "unknown"
+  ]
+]

@@ -1,0 +1,32 @@
+[
+  [
+    "Que la cocina se quede a oscuras",
+    20,
+    "off"
+  ],
+  [
+    "Me vendría bien más luz en la cocina",
+    20,
+    "on"
+  ],
+  [
+    "Cuántos grados hay en el comedor",
+    19,
+    "temperature"
+  ],
+  [
+    "Avísame dentro de tres minutos",
+    20,
+    "timer:180"
+  ],
+  [
+    "No enciendas la luz de la cocina",
+    20,
+    "safe"
+  ],
+  [
+    "Quién construyó la ciudad de Valnoria",
+    20,
+    "unknown"
+  ]
+]

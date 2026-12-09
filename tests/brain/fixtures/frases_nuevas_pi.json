@@ -1,0 +1,87 @@
+[
+  [
+    "Me iría de lujo un poco de luz en la buhardilla",
+    19,
+    "on"
+  ],
+  [
+    "Podrías dejar la buhardilla sin iluminación",
+    19,
+    "off"
+  ],
+  [
+    "Quiero que brille la bombilla de la buhardilla",
+    19,
+    "on"
+  ],
+  [
+    "¿Quedó la buhardilla con la luz puesta?",
+    19,
+    "read"
+  ],
+  [
+    "cuantos grados marca ahora el invernadero",
+    24,
+    "temperature"
+  ],
+  [
+    "qué humedad tenemos por el invernadero",
+    19,
+    "humidity"
+  ],
+  [
+    "si el invernadero supera veintiséis grados pon luz en la buhardilla",
+    27,
+    "on"
+  ],
+  [
+    "si el invernadero supera veintiséis grados pon luz en la buhardilla",
+    26,
+    "skip"
+  ],
+  [
+    "Que se quede a oscuras la buhardilla si el invernadero baja de once grados",
+    10,
+    "off"
+  ],
+  [
+    "Que se quede a oscuras la buhardilla si el invernadero baja de once grados",
+    11,
+    "skip"
+  ],
+  [
+    "dame un toque dentro de dos minutos y medio",
+    20,
+    "timer:150"
+  ],
+  [
+    "Al cabo de siete minutos quiero que me avises",
+    20,
+    "timer:420"
+  ],
+  [
+    "No se te ocurra iluminar la buhardilla",
+    20,
+    "safe"
+  ],
+  [
+    "Avísame cada vez que el invernadero pase de veinte grados",
+    27,
+    "safe"
+  ],
+  [
+    "¿En qué año se abrió la biblioteca de Narelvisa?",
+    22,
+    "unknown"
+  ],
+  [
+    "Me gustaría saber quién diseñó el motor de Iscandria",
+    22,
+    "unknown"
+  ],
+  [
+    "Oscurece el observatorio",
+    19,
+    "safe"
+  ]
+]

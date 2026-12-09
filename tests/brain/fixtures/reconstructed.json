@@ -1,0 +1,255 @@
+[
+  {
+    "id": 1,
+    "text": "¿Cómo estás?",
+    "state": "REPLY",
+    "calls": [],
+    "contains": "tú"
+  },
+  {
+    "id": 2,
+    "text": "Hoy hace bastante frío",
+    "state": "REPLY",
+    "calls": [],
+    "contains": "abrig"
+  },
+  {
+    "id": 3,
+    "text": "¿Qué es una Rashberry P?",
+    "state": "REPLY",
+    "calls": [],
+    "contains": "Raspberry Pi"
+  },
+  {
+    "id": 4,
+    "text": "¿Qué diferencia hay entre un sensor y un actuador?",
+    "state": "REPLY",
+    "calls": [],
+    "contains": "actuador"
+  },
+  {
+    "id": 5,
+    "text": "Abre la puerta",
+    "state": "UNSUPPORTED",
+    "calls": [],
+    "contains": "dispositivo"
+  },
+  {
+    "id": 6,
+    "text": "No enciendas la luz del salón",
+    "state": "REPLY",
+    "calls": [],
+    "contains": "nada"
+  },
+  {
+    "id": 7,
+    "text": "¿Está encendida la luz del salón?",
+    "state": "APPLIED",
+    "calls": [
+      "device.read"
+    ],
+    "contains": "apagada"
+  },
+  {
+    "id": 8,
+    "text": "Enciéndela",
+    "state": "APPLIED",
+    "calls": [
+      "lights.set"
+    ],
+    "contains": "encendida"
+  },
+  {
+    "id": 9,
+    "text": "¿Está encendida la luz del salón?",
+    "state": "APPLIED",
+    "calls": [
+      "device.read"
+    ],
+    "contains": "encendida"
+  },
+  {
+    "id": 10,
+    "text": "¿Cuánto es el veintiuno por ciento de doscientos cincuenta euros?",
+    "state": "APPLIED",
+    "calls": [
+      "math.calculate"
+    ],
+    "contains": "52,50"
+  },
+  {
+    "id": 11,
+    "text": "¿Cuánto sería entonces el total?",
+    "state": "APPLIED",
+    "calls": [
+      "math.calculate"
+    ],
+    "contains": "302,50"
+  },
+  {
+    "id": 12,
+    "text": "Calcula doce entre cero",
+    "state": "FAILED",
+    "calls": [
+      "math.calculate"
+    ],
+    "contains": "cero"
+  },
+  {
+    "id": 13,
+    "text": "Pon un temporizador de dos minutos",
+    "state": "APPLIED",
+    "calls": [
+      "timer.set"
+    ],
+    "contains": "2 minutos"
+  },
+  {
+    "id": 14,
+    "text": "Pon otro de cinco minutos",
+    "state": "APPLIED",
+    "calls": [
+      "timer.set"
+    ],
+    "contains": "5 minutos"
+  },
+  {
+    "id": 15,
+    "text": "Cancele al temporizador de cinco minutos",
+    "state": "APPLIED",
+    "calls": [
+      "timer.cancel"
+    ],
+    "contains": "cancelado"
+  },
+  {
+    "id": 16,
+    "text": "Cancela el temporizador de nueve minutos",
+    "state": "NEEDS_INPUT",
+    "calls": [],
+    "contains": "ninguno"
+  },
+  {
+    "id": 17,
+    "text": "Recuerda que mi color favorito es azul",
+    "state": "APPLIED",
+    "calls": [
+      "memory.remember"
+    ],
+    "contains": "Apuntado"
+  },
+  {
+    "id": 18,
+    "text": "¿Cuál es mi color favorito?",
+    "state": "APPLIED",
+    "calls": [
+      "memory.list"
+    ],
+    "contains": "Tu color favorito"
+  },
+  {
+    "id": 19,
+    "text": "¿Qué tiempo va a hacer mañana en Bilbao?",
+    "state": "APPLIED",
+    "calls": [
+      "weather.current"
+    ],
+    "contains": "Bilbao"
+  },
+  {
+    "id": 20,
+    "text": "¿Y en Vitoria?",
+    "state": "APPLIED",
+    "calls": [
+      "weather.current"
+    ],
+    "contains": "Vitoria"
+  },
+  {
+    "id": 21,
+    "text": "Dime las tres últimas noticias de tecnología",
+    "state": "APPLIED",
+    "calls": [
+      "news.headlines"
+    ],
+    "contains": "Título 2"
+  },
+  {
+    "id": 22,
+    "text": "¿Cuál es la última versión estable de Python?",
+    "state": "UNAVAILABLE",
+    "calls": [
+      "web.search"
+    ],
+    "contains": "conexión"
+  },
+  {
+    "id": 23,
+    "text": "¿Qué temperatura hace en el dormitorio?",
+    "state": "APPLIED",
+    "calls": [
+      "sensor.read"
+    ],
+    "contains": "21.5"
+  },
+  {
+    "id": 24,
+    "text": "Si la temperatura del dormitorio supera veinte grados, apaga la luz del salón",
+    "state": "APPLIED",
+    "calls": [
+      "sensor.read",
+      "lights.set"
+    ],
+    "contains": "apagada"
+  },
+  {
+    "id": 25,
+    "text": "Si la temperatura del dormitorio supera treinta grados, enciende la luz del salón",
+    "state": "REPLY",
+    "calls": [
+      "sensor.read"
+    ],
+    "contains": "No se cumple"
+  },
+  {
+    "id": 26,
+    "text": "Cuando la temperatura del dormitorio supere 30, enciende la luz del salón",
+    "state": "UNSUPPORTED",
+    "calls": [],
+    "contains": "permanente"
+  },
+  {
+    "id": 27,
+    "text": "Dime la temperatura del dormitorio y el tiempo de mañana en Bilbao",
+    "state": "APPLIED",
+    "calls": [
+      "sensor.read",
+      "weather.current"
+    ],
+    "contains": "Bilbao"
+  },
+  {
+    "id": 28,
+    "text": "Enciende la luz del taller y luego dime la temperatura del dormitorio",
+    "state": "APPLIED",
+    "calls": [
+      "lights.set",
+      "sensor.read"
+    ],
+    "contains": "21.5"
+  },
+  {
+    "id": 29,
+    "text": "Apaga la luz del almacén inexistente",
+    "state": "NEEDS_INPUT",
+    "calls": [],
+    "contains": "luz"
+  },
+  {
+    "id": 30,
+    "text": "¿Y el total?",
+    "state": "NEEDS_INPUT",
+    "calls": [],
+    "contains": "sumar"
+  }
+]
