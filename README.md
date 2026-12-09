@@ -12,6 +12,7 @@ Asistente doméstico local para Raspberry Pi 5. Integración por componentes del
 - Motor de ejecución, agente, comunicación IPC, voz y canales.
 - API, panel web, constructor, navegador y lanzadores para Windows y Raspberry Pi.
 - Pruebas de núcleo, interfaz, hardware, recorridos y banco de rendimiento.
+- [Arquitectura](ARCHITECTURE.md) y [documentación técnica](docs/README.md).
 
 ## Comprobaciones
 
