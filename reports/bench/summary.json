@@ -1,0 +1,151 @@
+[
+  {
+    "experiment": "E1",
+    "variant": "1 threads",
+    "median_s": 0.8855686000024434,
+    "min_s": 0.8531665999908,
+    "max_s": 0.9772907000005944,
+    "status": "measured",
+    "speedup": 1.0,
+    "efficiency": 1.0,
+    "sequential_fraction": 1.0
+  },
+  {
+    "experiment": "E1",
+    "variant": "2 threads",
+    "median_s": 0.5585489499935647,
+    "min_s": 0.520270499997423,
+    "max_s": 0.642473499989137,
+    "status": "measured",
+    "speedup": 1.5854807354174534,
+    "efficiency": 0.7927403677087267,
+    "sequential_fraction": 0.26144705219228337
+  },
+  {
+    "experiment": "E1",
+    "variant": "3 threads",
+    "median_s": 0.4685886999941431,
+    "min_s": 0.44502790000115056,
+    "max_s": 0.5321297000045888,
+    "status": "measured",
+    "speedup": 1.8898633279323898,
+    "efficiency": 0.6299544426441299,
+    "sequential_fraction": 0.29370818928005726
+  },
+  {
+    "experiment": "E1",
+    "variant": "4 threads",
+    "median_s": 0.41802240000106394,
+    "min_s": 0.4092890999891097,
+    "max_s": 0.4408040999987861,
+    "status": "measured",
+    "speedup": 2.1184716417115195,
+    "efficiency": 0.5296179104278799,
+    "sequential_fraction": 0.29605122253267274
+  },
+  {
+    "experiment": "E2",
+    "variant": "serial",
+    "median_s": 2.7193346499989275,
+    "min_s": 2.623222700000042,
+    "max_s": 2.805224799987627,
+    "status": "measured"
+  },
+  {
+    "experiment": "E2",
+    "variant": "overlap",
+    "median_s": 2.533835349997389,
+    "min_s": 2.357399300002726,
+    "max_s": 2.7753477999940515,
+    "status": "measured"
+  },
+  {
+    "experiment": "E3",
+    "variant": "serial",
+    "median_s": 13.34155459998874,
+    "min_s": 13.207090200012317,
+    "max_s": 13.707196599978488,
+    "status": "measured"
+  },
+  {
+    "experiment": "E3",
+    "variant": "parallel",
+    "median_s": 13.045092050015228,
+    "min_s": 12.847511500003748,
+    "max_s": 14.073128300020471,
+    "status": "measured"
+  },
+  {
+    "experiment": "E4",
+    "variant": "serial nodes=1",
+    "status": "measured",
+    "median_s": 0.015106899998500012,
+    "min_s": 0.014476499985903502,
+    "max_s": 0.016908699995838106
+  },
+  {
+    "experiment": "E4",
+    "variant": "asyncio nodes=1",
+    "status": "measured",
+    "median_s": 0.015733849999378435,
+    "min_s": 0.014715500001329929,
+    "max_s": 0.016845400008605793
+  },
+  {
+    "experiment": "E4",
+    "variant": "serial nodes=2",
+    "status": "measured",
+    "median_s": 0.03112015000078827,
+    "min_s": 0.030407700018258765,
+    "max_s": 0.03234449998126365
+  },
+  {
+    "experiment": "E4",
+    "variant": "asyncio nodes=2",
+    "status": "measured",
+    "median_s": 0.01521830000274349,
+    "min_s": 0.014445199980400503,
+    "max_s": 0.016655100014759228
+  },
+  {
+    "experiment": "E5",
+    "variant": "1 processes",
+    "median_s": 0.004307149982196279,
+    "min_s": 0.003253200004110113,
+    "max_s": 0.005179500003578141,
+    "status": "measured",
+    "speedup": 1.0,
+    "efficiency": 1.0,
+    "sequential_fraction": 1.0
+  },
+  {
+    "experiment": "E5",
+    "variant": "2 processes",
+    "median_s": 0.002973700000438839,
+    "min_s": 0.0025409000227227807,
+    "max_s": 0.003861299977870658,
+    "status": "measured",
+    "speedup": 1.448414426996892,
+    "efficiency": 0.724207213498446,
+    "sequential_fraction": 0.3808202698910923
+  },
+  {
+    "experiment": "E5",
+    "variant": "4 processes",
+    "median_s": 0.00277805000951048,
+    "min_s": 0.0024741000088397413,
+    "max_s": 0.0038409999979194254,
+    "status": "measured",
+    "speedup": 1.5504220469217693,
+    "efficiency": 0.38760551173044233,
+    "sequential_fraction": 0.5266475576637683
+  },
+  {
+    "experiment": "E6",
+    "variant": "carga acotada; refrigeración sin comparar",
+    "median_s": 0.025213350003468804,
+    "min_s": 0.024269600020488724,
+    "max_s": 0.028102300013415515,
+    "status": "measured"
+  }
+]

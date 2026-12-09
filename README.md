@@ -11,6 +11,7 @@ Asistente doméstico local para Raspberry Pi 5. Integración por componentes del
 - Transporte MQTT y GPIO, consultas públicas, conocimiento local y calendario.
 - Motor de ejecución, agente, comunicación IPC, voz y canales.
 - API, panel web, constructor, navegador y lanzadores para Windows y Raspberry Pi.
+- Pruebas de núcleo, interfaz, hardware, recorridos y banco de rendimiento.
 
 ## Comprobaciones
 
@@ -25,5 +26,7 @@ $env:HEYRASPI_TRANSPORT = "memory"
 ```
 
 Las pruebas de Raspberry Pi y ESP32 requieren el montaje y las dependencias del sistema.
+
+[Banco de rendimiento y pruebas](reports/README.md).
 
 No subir `.env`, `.local`, credenciales, modelos descargados ni datos personales.
