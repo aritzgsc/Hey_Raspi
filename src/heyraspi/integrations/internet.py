@@ -307,6 +307,7 @@ DATED_EVENTS = {
     "nacio": r"nacio|nacimiento",
     "se inauguro": r"inaugurad[oa]|se inauguro|inauguracion",
     "se fundo": r"se fundo|fundad[oa]|fundacion|se inauguro|inauguro|inauguracion",
+    "abrio al publico": r"abrio al publico|abiert[oa] al publico|apertura al publico",
 }
 
 

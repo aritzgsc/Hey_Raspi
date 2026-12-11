@@ -32,3 +32,9 @@ La aceleración se calcula con **S(p) = T(1) / T(p)**. La eficiencia es **E(p) =
 | `make e2e` | Recorrido web con navegador preparado. |
 
 En Windows utiliza `make.cmd` con los mismos argumentos. El banco está en [`bench/run.py`](../bench/run.py). Para una medida reproducible registra máquina, sistema, perfil de modelos, carga, repeticiones, mediana, mínimos y máximos. No mezcles datos fríos y calientes ni sustituyas pruebas físicas por simulación.
+
+## Evaluación del asistente P3 (Raspberry Pi, 11/12/2026)
+
+El banco de IA es distinto de E1–E6. En el ensayo final RC3, 14/14 casos completos, 17 turnos, cero escrituras inesperadas detectadas, 4,994 s de latencia HTTP mediana y 8,810 s p95. Laya realizó 44 decisiones (0,625 s de mediana por llamada) y Qwen 17 llamadas. Se ejecutaron los dos modelos reales con vivienda y proveedores de ensayo. El primer turno incluye una carga de modelo considerablemente más lenta que las peticiones calientes.
+
+En la prueba manual posterior se usó la vivienda personal simulada con servicios reales (búsqueda, meteorología, noticias, bolsa y calendario): 24/28 correctas a la primera, tres parciales y un fallo completo según la evaluación de las respuestas compartidas. No fue una prueba física de MQTT ni de voz. Véanse [alcance, metodología y limitaciones](../docs/LAYA_P3.md) y [resultados agregados](../training/p3/metrics.json).

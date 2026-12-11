@@ -85,6 +85,10 @@ id_ed25519
 *.part
 *.download
 
+# Experimentos y paquetes de migración locales
+*.patch
+*.diff
+
 # Cachés, paquetes generados y archivos del equipo
 __pycache__/
 *.py[cod]

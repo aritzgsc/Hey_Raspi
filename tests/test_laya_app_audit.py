@@ -66,3 +66,21 @@ def test_score_compares_unordered_reads_of_the_same_tool_by_target():
     }
     checks, _ = score(observed, expected, [], 200)
     assert checks["called"] and checks["decision"]
+
+
+def test_score_requires_observed_brightness_not_just_successful_read():
+    expected = {
+        "states": ["APPLIED"],
+        "calls": [["device.read", {"entity_id": "light.galeria"}]],
+        "result_fields": [{"name": "device.read", "entity_id": "light.galeria", "device_state": {"brightness": 40}}],
+    }
+    observed = {
+        "brain": "laya", "state": "APPLIED",
+        "steps": [{"tools": [{"name": "device.read", "arguments": {"entity_id": "light.galeria"}}]}],
+        "results": [{"name": "device.read", "entity_id": "light.galeria", "device_state": {"on": True, "brightness": 100}}],
+    }
+    checks, _ = score(observed, expected, [], 200)
+    assert checks["decision"] and checks["called"] and not checks["result_fields"]
+    observed["results"][0]["device_state"]["brightness"] = 40
+    checks, _ = score(observed, expected, [], 200)
+    assert all(checks.values())

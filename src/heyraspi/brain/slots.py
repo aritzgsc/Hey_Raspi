@@ -57,6 +57,7 @@ class Context:
     public_question: str = ""
     public_keywords: str = ""
     public_mode: str = "reference"
+    pending_target: dict | None = None
 
 
 def social(t: str) -> str | None:

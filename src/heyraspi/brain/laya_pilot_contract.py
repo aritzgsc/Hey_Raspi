@@ -141,6 +141,40 @@ def spec(stage, options=None):
     return {"type": "choice", "instructions": text, "criteria": options}
 
 
+
+def baseline_job(data, stage, options=None):
+    """The exact P3 rollout_p3.job baseline input; usable without the app."""
+    question = spec(stage, options)
+    return {"state": serialize(data), "question": question["instructions"], "options": question["criteria"]}
+
+
+def baseline_state(text, available):
+    """Fresh request, ordered real capabilities; previous turns are separate."""
+    return state(text, capacidades=[family for family in FAMILIES if available.get(family)])
+
+
+def baseline_catalogue(schemas, intents):
+    available = {
+        family: {tool: intents[tool] for tool in tools if tool in schemas}
+        for family, tools in FAMILIES.items()
+    }
+    return {family: menu for family, menu in available.items() if menu}
+
+
+async def baseline_route(data, available, ask):
+    """One accepted cascade. The caller implements confidence and bounded recovery."""
+    mode = await ask(data, "modo", None)
+    if mode != "accion":
+        return mode, None, None
+    if not available:
+        return mode, None, None
+    family = await ask(data, "familia", {key: LABELS[key] for key in available})
+    if family not in available:
+        return mode, family, None
+    operation = await ask(data, "operacion", available[family])
+    return mode, family, operation if operation in available[family] else None
+
+
 def encode_choice(tokenizer, text, question, descriptions):
     """Secuencia que consume el ONNX de Raspi, con las opciones sin prefijos."""
 

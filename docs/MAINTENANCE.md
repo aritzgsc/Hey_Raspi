@@ -15,6 +15,12 @@ python scripts/backup.py .local/backups/heyraspi.enc --restore
 
 La restauración se crea separada en `restored.sqlite`; no reemplaza automáticamente la base activa. Conserva `secret.key` por un canal separado y protegido: se necesita para descifrar. Una copia completa debe incluir también la configuración, recursos, CA y modelos que correspondan a esa vivienda. Para sustituir una base activa, detén los servicios y verifica la copia y su auditoría.
 
+## Perfil P3 y mantenimiento de la instalación
+
+Mantén la raíz de la instalación y `.venv` coherentes: un entorno virtual enlazado desde una copia antigua puede dejar de funcionar al borrarla. Antes de retirar una copia, detén Raspi, comprueba los enlaces y conserva `.env`, `.local/houses/`, certificados, claves, modelos activos, recursos de voz y el entorno virtual. Los pesos de referencia P3 están en `.local/models/laya-p3/`. El ejecutable de llama.cpp puede estar fuera del proyecto; no lo borres.
+
+Los laboratorios P1/P2, los instaladores de experimentación y los archivos de parche no forman parte del arranque normal de la entrega. Los resultados agregados se conservan en [training/p3/](../training/p3/); las trazas con mensajes, nombres o IDs personales no deben publicarse. El cuaderno de entrenamiento original permite regenerar el laboratorio si se necesita.
+
 ## Diagnóstico rápido
 
 | Síntoma | Comprobación |

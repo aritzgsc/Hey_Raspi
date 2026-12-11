@@ -1,0 +1,833 @@
+{
+  "train": {
+    "decisions": 40000,
+    "requests": 31600,
+    "unique_prompts": 29552,
+    "template_groups": 502,
+    "stages": {
+      "operacion": 6000,
+      "argumentos": 527,
+      "modo": 18000,
+      "familia": 6000,
+      "memory_reference": 526,
+      "destino": 526,
+      "speech_act": 526,
+      "recover_tool": 526,
+      "review_intent": 526,
+      "plan_layout": 526,
+      "review_recovery": 526,
+      "timer_reference": 526,
+      "confirm_chat": 526,
+      "public_reference": 526,
+      "alcance": 527,
+      "respuesta": 527,
+      "polaridad": 527,
+      "estancia": 526,
+      "fuente": 527,
+      "whole_home": 526,
+      "cover": 527,
+      "social_intent": 526
+    },
+    "profiles": {
+      "baseline": 35554,
+      "compact": 4446
+    },
+    "by_stage_class": {
+      "alcance": {
+        "aclarar": 175,
+        "vivienda": 176,
+        "destino": 176
+      },
+      "argumentos": {
+        "falta_dato": 176,
+        "suficiente": 176,
+        "ambiguo": 175
+      },
+      "confirm_chat": {
+        "charla": 263,
+        "aclarar": 263
+      },
+      "cover": {
+        "open": 132,
+        "aclarar": 131,
+        "position": 132,
+        "close": 132
+      },
+      "destino": {
+        "e2": 102,
+        "e3": 83,
+        "e4": 59,
+        "e5": 28,
+        "ninguno": 106,
+        "e1": 123,
+        "e7": 10,
+        "e6": 15
+      },
+      "estancia": {
+        "el vestíbulo": 18,
+        "la cocina": 21,
+        "la terraza": 21,
+        "el baño": 24,
+        "el garaje": 23,
+        "aclarar": 106,
+        "el dormitorio": 19,
+        "el taller": 26,
+        "la buhardilla": 22,
+        "el pasillo": 22,
+        "la lavandería": 21,
+        "el estudio": 16,
+        "el despacho": 22,
+        "la despensa": 20,
+        "el cuarto de costura": 20,
+        "la habitación de invitados": 27,
+        "la biblioteca": 22,
+        "el comedor": 21,
+        "el altillo": 15,
+        "el recibidor": 24,
+        "la sala de juegos": 16
+      },
+      "familia": {
+        "luces": 739,
+        "musica": 490,
+        "memoria": 733,
+        "agenda": 245,
+        "informacion": 1223,
+        "compra": 737,
+        "varias": 300,
+        "temporizador": 741,
+        "calculo": 245,
+        "aclarar": 300,
+        "sensores": 247
+      },
+      "fuente": {
+        "reference": 132,
+        "repeat": 132,
+        "current": 132,
+        "aclarar": 131
+      },
+      "memory_reference": {
+        "new": 263,
+        "memory": 263
+      },
+      "modo": {
+        "plan": 3000,
+        "charla": 3000,
+        "sin_capacidad": 3000,
+        "accion": 3000,
+        "no_actuar": 3000,
+        "aclarar": 3000
+      },
+      "operacion": {
+        "math.calculate": 245,
+        "media.play": 245,
+        "weather.current": 245,
+        "stocks.quote": 244,
+        "lights.set": 246,
+        "shopping.check": 245,
+        "timer.set": 247,
+        "media.stop": 245,
+        "calendar.agenda": 245,
+        "aclarar": 600,
+        "memory.list": 244,
+        "memory.remember": 244,
+        "shopping.list": 245,
+        "news.headlines": 244,
+        "simulation.set": 247,
+        "memory.forget": 245,
+        "knowledge.search": 245,
+        "device.read": 246,
+        "timer.list": 247,
+        "web.search": 245,
+        "shopping.add": 247,
+        "timer.cancel": 247,
+        "sensor.read": 247
+      },
+      "plan_layout": {
+        "other": 131,
+        "reads": 132,
+        "sequence": 131,
+        "conditional": 132
+      },
+      "polaridad": {
+        "aclarar": 131,
+        "encender": 132,
+        "apagar": 132,
+        "brillo": 132
+      },
+      "public_reference": {
+        "repeat": 263,
+        "new": 263
+      },
+      "recover_tool": {
+        "timer.set": 132,
+        "ask": 131,
+        "weather.current": 132,
+        "memory": 131
+      },
+      "respuesta": {
+        "confirma": 132,
+        "peticion_nueva": 131,
+        "aporta_dato": 132,
+        "rechaza": 132
+      },
+      "review_intent": {
+        "reject": 263,
+        "permit": 263
+      },
+      "review_recovery": {
+        "reject": 263,
+        "permit": 263
+      },
+      "social_intent": {
+        "tool": 175,
+        "chat": 176,
+        "unclear": 175
+      },
+      "speech_act": {
+        "chat": 131,
+        "read": 132,
+        "write": 132,
+        "blocked": 131
+      },
+      "timer_reference": {
+        "again": 263,
+        "new": 263
+      },
+      "whole_home": {
+        "no": 263,
+        "yes": 263
+      }
+    },
+    "tags": {
+      "extra_menu": 5400,
+      "aux": 7370,
+      "mode": 14000,
+      "chain": 9000,
+      "contextual": 1578,
+      "disabled_service_pair": 1000,
+      "review": 1052,
+      "wrong_menu": 600
+    },
+    "sha256": "7904ca1d6e18df7e4b13b5533bc23ca347966ce2c436f8761354b1e33a59111b"
+  },
+  "dev": {
+    "decisions": 2400,
+    "requests": 1896,
+    "unique_prompts": 1800,
+    "template_groups": 142,
+    "stages": {
+      "modo": 1080,
+      "fuente": 32,
+      "familia": 360,
+      "plan_layout": 31,
+      "whole_home": 32,
+      "destino": 32,
+      "social_intent": 31,
+      "speech_act": 32,
+      "recover_tool": 31,
+      "cover": 32,
+      "alcance": 32,
+      "estancia": 32,
+      "operacion": 360,
+      "memory_reference": 31,
+      "confirm_chat": 31,
+      "argumentos": 32,
+      "review_recovery": 31,
+      "polaridad": 32,
+      "respuesta": 32,
+      "public_reference": 31,
+      "review_intent": 32,
+      "timer_reference": 31
+    },
+    "profiles": {
+      "baseline": 2098,
+      "compact": 302
+    },
+    "by_stage_class": {
+      "alcance": {
+        "vivienda": 11,
+        "aclarar": 10,
+        "destino": 11
+      },
+      "argumentos": {
+        "suficiente": 11,
+        "ambiguo": 10,
+        "falta_dato": 11
+      },
+      "confirm_chat": {
+        "charla": 16,
+        "aclarar": 15
+      },
+      "cover": {
+        "open": 8,
+        "close": 8,
+        "aclarar": 8,
+        "position": 8
+      },
+      "destino": {
+        "ninguno": 7,
+        "e5": 4,
+        "e2": 9,
+        "e4": 1,
+        "e1": 6,
+        "e7": 2,
+        "e3": 1,
+        "e6": 2
+      },
+      "estancia": {
+        "aclarar": 7,
+        "el dormitorio": 4,
+        "el estudio": 1,
+        "el garaje": 2,
+        "la cocina": 1,
+        "la sala de juegos": 1,
+        "la terraza": 2,
+        "la biblioteca": 3,
+        "la despensa": 2,
+        "el baño": 2,
+        "el pasillo": 1,
+        "la habitación de invitados": 2,
+        "la lavandería": 1,
+        "el vestíbulo": 1,
+        "el comedor": 1,
+        "el despacho": 1
+      },
+      "familia": {
+        "musica": 30,
+        "compra": 42,
+        "memoria": 43,
+        "sensores": 17,
+        "informacion": 70,
+        "agenda": 15,
+        "luces": 49,
+        "temporizador": 44,
+        "calculo": 14,
+        "aclarar": 18,
+        "varias": 18
+      },
+      "fuente": {
+        "repeat": 8,
+        "current": 8,
+        "aclarar": 8,
+        "reference": 8
+      },
+      "memory_reference": {
+        "new": 15,
+        "memory": 16
+      },
+      "modo": {
+        "accion": 180,
+        "no_actuar": 180,
+        "plan": 180,
+        "sin_capacidad": 180,
+        "charla": 180,
+        "aclarar": 180
+      },
+      "operacion": {
+        "media.play": 15,
+        "lights.set": 16,
+        "news.headlines": 14,
+        "simulation.set": 17,
+        "memory.forget": 15,
+        "timer.cancel": 14,
+        "memory.list": 14,
+        "aclarar": 36,
+        "timer.list": 15,
+        "sensor.read": 17,
+        "shopping.list": 14,
+        "shopping.add": 14,
+        "shopping.check": 14,
+        "web.search": 14,
+        "device.read": 16,
+        "media.stop": 15,
+        "stocks.quote": 14,
+        "weather.current": 14,
+        "memory.remember": 14,
+        "calendar.agenda": 15,
+        "timer.set": 15,
+        "knowledge.search": 14,
+        "math.calculate": 14
+      },
+      "plan_layout": {
+        "sequence": 8,
+        "conditional": 8,
+        "reads": 8,
+        "other": 7
+      },
+      "polaridad": {
+        "apagar": 8,
+        "aclarar": 8,
+        "encender": 8,
+        "brillo": 8
+      },
+      "public_reference": {
+        "repeat": 16,
+        "new": 15
+      },
+      "recover_tool": {
+        "memory": 8,
+        "timer.set": 8,
+        "weather.current": 8,
+        "ask": 7
+      },
+      "respuesta": {
+        "aporta_dato": 8,
+        "peticion_nueva": 8,
+        "rechaza": 8,
+        "confirma": 8
+      },
+      "review_intent": {
+        "reject": 16,
+        "permit": 16
+      },
+      "review_recovery": {
+        "permit": 16,
+        "reject": 15
+      },
+      "social_intent": {
+        "tool": 10,
+        "unclear": 10,
+        "chat": 11
+      },
+      "speech_act": {
+        "write": 8,
+        "blocked": 8,
+        "chat": 8,
+        "read": 8
+      },
+      "timer_reference": {
+        "again": 16,
+        "new": 15
+      },
+      "whole_home": {
+        "yes": 16,
+        "no": 16
+      }
+    },
+    "tags": {
+      "chain": 540,
+      "mode": 840,
+      "aux": 444,
+      "extra_menu": 324,
+      "contextual": 93,
+      "review": 63,
+      "wrong_menu": 36,
+      "disabled_service_pair": 60
+    },
+    "sha256": "22f45c0f5edf8c9f03662e4bea37a2d7b387f6be4b6c06691060c82aa7e5e11d"
+  },
+  "calibration": {
+    "decisions": 2400,
+    "requests": 1896,
+    "unique_prompts": 1797,
+    "template_groups": 142,
+    "stages": {
+      "modo": 1080,
+      "familia": 360,
+      "confirm_chat": 31,
+      "whole_home": 32,
+      "memory_reference": 31,
+      "operacion": 360,
+      "estancia": 32,
+      "review_recovery": 31,
+      "alcance": 32,
+      "respuesta": 32,
+      "recover_tool": 31,
+      "speech_act": 32,
+      "destino": 32,
+      "argumentos": 32,
+      "cover": 32,
+      "social_intent": 31,
+      "public_reference": 31,
+      "timer_reference": 31,
+      "fuente": 32,
+      "review_intent": 32,
+      "polaridad": 32,
+      "plan_layout": 31
+    },
+    "profiles": {
+      "baseline": 2121,
+      "compact": 279
+    },
+    "by_stage_class": {
+      "alcance": {
+        "aclarar": 10,
+        "vivienda": 11,
+        "destino": 11
+      },
+      "argumentos": {
+        "suficiente": 11,
+        "falta_dato": 11,
+        "ambiguo": 10
+      },
+      "confirm_chat": {
+        "aclarar": 15,
+        "charla": 16
+      },
+      "cover": {
+        "position": 8,
+        "open": 8,
+        "close": 8,
+        "aclarar": 8
+      },
+      "destino": {
+        "e7": 1,
+        "ninguno": 7,
+        "e1": 6,
+        "e2": 5,
+        "e3": 4,
+        "e4": 4,
+        "e5": 3,
+        "e6": 2
+      },
+      "estancia": {
+        "el baño": 1,
+        "la habitación de invitados": 1,
+        "el altillo": 3,
+        "la cocina": 4,
+        "la biblioteca": 1,
+        "el taller": 1,
+        "aclarar": 7,
+        "la buhardilla": 2,
+        "el despacho": 2,
+        "la terraza": 1,
+        "el pasillo": 1,
+        "el garaje": 2,
+        "el vestíbulo": 1,
+        "la lavandería": 1,
+        "el cuarto de costura": 1,
+        "el estudio": 2,
+        "el comedor": 1
+      },
+      "familia": {
+        "informacion": 70,
+        "agenda": 15,
+        "memoria": 43,
+        "luces": 49,
+        "varias": 18,
+        "musica": 30,
+        "calculo": 14,
+        "temporizador": 44,
+        "compra": 42,
+        "aclarar": 18,
+        "sensores": 17
+      },
+      "fuente": {
+        "current": 8,
+        "repeat": 8,
+        "reference": 8,
+        "aclarar": 8
+      },
+      "memory_reference": {
+        "memory": 16,
+        "new": 15
+      },
+      "modo": {
+        "accion": 180,
+        "plan": 180,
+        "charla": 180,
+        "no_actuar": 180,
+        "sin_capacidad": 180,
+        "aclarar": 180
+      },
+      "operacion": {
+        "media.stop": 15,
+        "stocks.quote": 14,
+        "simulation.set": 17,
+        "shopping.check": 14,
+        "aclarar": 36,
+        "math.calculate": 14,
+        "shopping.list": 14,
+        "timer.cancel": 14,
+        "media.play": 15,
+        "timer.list": 15,
+        "lights.set": 16,
+        "memory.remember": 14,
+        "news.headlines": 14,
+        "shopping.add": 14,
+        "sensor.read": 17,
+        "web.search": 14,
+        "memory.list": 14,
+        "device.read": 16,
+        "timer.set": 15,
+        "weather.current": 14,
+        "knowledge.search": 14,
+        "memory.forget": 15,
+        "calendar.agenda": 15
+      },
+      "plan_layout": {
+        "conditional": 8,
+        "reads": 8,
+        "other": 7,
+        "sequence": 8
+      },
+      "polaridad": {
+        "brillo": 8,
+        "apagar": 8,
+        "encender": 8,
+        "aclarar": 8
+      },
+      "public_reference": {
+        "new": 15,
+        "repeat": 16
+      },
+      "recover_tool": {
+        "memory": 8,
+        "ask": 7,
+        "weather.current": 8,
+        "timer.set": 8
+      },
+      "respuesta": {
+        "peticion_nueva": 8,
+        "rechaza": 8,
+        "aporta_dato": 8,
+        "confirma": 8
+      },
+      "review_intent": {
+        "reject": 16,
+        "permit": 16
+      },
+      "review_recovery": {
+        "permit": 16,
+        "reject": 15
+      },
+      "social_intent": {
+        "tool": 10,
+        "unclear": 10,
+        "chat": 11
+      },
+      "speech_act": {
+        "blocked": 8,
+        "chat": 8,
+        "read": 8,
+        "write": 8
+      },
+      "timer_reference": {
+        "new": 15,
+        "again": 16
+      },
+      "whole_home": {
+        "yes": 16,
+        "no": 16
+      }
+    },
+    "tags": {
+      "chain": 540,
+      "mode": 840,
+      "aux": 444,
+      "contextual": 93,
+      "extra_menu": 324,
+      "wrong_menu": 36,
+      "review": 63,
+      "disabled_service_pair": 60
+    },
+    "sha256": "9297af2918d0c77d25acf36498000b4e63b6981c643892d3c80d401203817ca2"
+  },
+  "test": {
+    "decisions": 4000,
+    "requests": 3160,
+    "unique_prompts": 3023,
+    "template_groups": 172,
+    "stages": {
+      "speech_act": 53,
+      "modo": 1800,
+      "timer_reference": 52,
+      "fuente": 53,
+      "familia": 600,
+      "operacion": 600,
+      "review_intent": 53,
+      "confirm_chat": 52,
+      "polaridad": 53,
+      "argumentos": 53,
+      "social_intent": 52,
+      "cover": 53,
+      "destino": 53,
+      "public_reference": 52,
+      "recover_tool": 52,
+      "plan_layout": 52,
+      "review_recovery": 53,
+      "estancia": 53,
+      "memory_reference": 52,
+      "alcance": 53,
+      "whole_home": 53,
+      "respuesta": 53
+    },
+    "profiles": {
+      "baseline": 3533,
+      "compact": 467
+    },
+    "by_stage_class": {
+      "alcance": {
+        "aclarar": 17,
+        "vivienda": 18,
+        "destino": 18
+      },
+      "argumentos": {
+        "suficiente": 18,
+        "falta_dato": 18,
+        "ambiguo": 17
+      },
+      "confirm_chat": {
+        "charla": 26,
+        "aclarar": 26
+      },
+      "cover": {
+        "aclarar": 13,
+        "position": 13,
+        "open": 14,
+        "close": 13
+      },
+      "destino": {
+        "e5": 4,
+        "e3": 7,
+        "e2": 17,
+        "ninguno": 11,
+        "e1": 9,
+        "e4": 4,
+        "e6": 1
+      },
+      "estancia": {
+        "el taller": 1,
+        "el despacho": 3,
+        "la cocina": 6,
+        "aclarar": 11,
+        "la biblioteca": 3,
+        "el pasillo": 2,
+        "el vestíbulo": 3,
+        "la sala de juegos": 4,
+        "la buhardilla": 2,
+        "el estudio": 2,
+        "el baño": 5,
+        "la despensa": 1,
+        "la terraza": 2,
+        "el dormitorio": 1,
+        "el garaje": 1,
+        "el comedor": 4,
+        "el cuarto de costura": 1,
+        "la habitación de invitados": 1
+      },
+      "familia": {
+        "compra": 75,
+        "informacion": 115,
+        "musica": 50,
+        "calculo": 23,
+        "varias": 30,
+        "temporizador": 75,
+        "memoria": 76,
+        "aclarar": 30,
+        "luces": 76,
+        "sensores": 26,
+        "agenda": 24
+      },
+      "fuente": {
+        "current": 13,
+        "repeat": 13,
+        "reference": 14,
+        "aclarar": 13
+      },
+      "memory_reference": {
+        "new": 26,
+        "memory": 26
+      },
+      "modo": {
+        "accion": 300,
+        "charla": 300,
+        "sin_capacidad": 300,
+        "aclarar": 300,
+        "plan": 300,
+        "no_actuar": 300
+      },
+      "operacion": {
+        "memory.forget": 26,
+        "simulation.set": 26,
+        "timer.set": 25,
+        "knowledge.search": 23,
+        "shopping.check": 25,
+        "news.headlines": 23,
+        "stocks.quote": 23,
+        "lights.set": 25,
+        "sensor.read": 26,
+        "memory.list": 25,
+        "shopping.list": 25,
+        "calendar.agenda": 24,
+        "aclarar": 60,
+        "weather.current": 23,
+        "web.search": 23,
+        "timer.cancel": 25,
+        "math.calculate": 23,
+        "media.play": 26,
+        "memory.remember": 25,
+        "media.stop": 24,
+        "timer.list": 25,
+        "device.read": 25,
+        "shopping.add": 25
+      },
+      "plan_layout": {
+        "reads": 13,
+        "conditional": 13,
+        "other": 13,
+        "sequence": 13
+      },
+      "polaridad": {
+        "apagar": 13,
+        "aclarar": 13,
+        "encender": 14,
+        "brillo": 13
+      },
+      "public_reference": {
+        "repeat": 26,
+        "new": 26
+      },
+      "recover_tool": {
+        "ask": 13,
+        "memory": 13,
+        "weather.current": 13,
+        "timer.set": 13
+      },
+      "respuesta": {
+        "aporta_dato": 13,
+        "confirma": 14,
+        "rechaza": 13,
+        "peticion_nueva": 13
+      },
+      "review_intent": {
+        "permit": 27,
+        "reject": 26
+      },
+      "review_recovery": {
+        "permit": 27,
+        "reject": 26
+      },
+      "social_intent": {
+        "unclear": 17,
+        "tool": 17,
+        "chat": 18
+      },
+      "speech_act": {
+        "write": 14,
+        "blocked": 13,
+        "chat": 13,
+        "read": 13
+      },
+      "timer_reference": {
+        "again": 26,
+        "new": 26
+      },
+      "whole_home": {
+        "yes": 27,
+        "no": 26
+      }
+    },
+    "tags": {
+      "aux": 738,
+      "chain": 900,
+      "contextual": 156,
+      "mode": 1400,
+      "extra_menu": 540,
+      "review": 106,
+      "disabled_service_pair": 100,
+      "wrong_menu": 60
+    },
+    "sha256": "3a28b2ea901364d1c31d87264deb9a5997318b54900526358186f75f27c5ebae"
+  }
+}

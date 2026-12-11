@@ -333,7 +333,7 @@ def news_request(text: str) -> Proposal | None:
         r"(?:dime|dame|cuentame|lee(?:me)?|busca(?:me|rme|r)?|muestra(?:me)?|resume(?:me)?|quiero (?:saber|ver|leer))\s+)?"
         r"(?:(?:cuales son|que hay en|que)\s+)?(?:(?:las|los|algunas|algunos)\s+)?"
         r"(?:(?:ultimas|ultimos|principales)\s+)?(?:noticias|titulares|novedades)"
-        r"(?: (?:hay|tienes|recientes|actuales|mas recientes))?(?P<tail>.*)"
+        r"(?: (?:hay|tienes|recientes|actuales|mas recientes|mas importantes|mas destacadas|mas destacados|importantes))?(?P<tail>.*)"
     )
     match = re.fullmatch(pattern, plain)
     if not match:

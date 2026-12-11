@@ -37,3 +37,9 @@ $env:PLAYWRIGHT_BROWSERS_PATH = "$PWD/.local/playwright"
 Las pruebas utilizan cuentas y directorios temporales. No ejecutes una demo o prueba sobre datos reales sin revisar su configuración. Para incorporar herramientas: define argumentos y riesgo, valida permisos y destinos, ejecuta a través del núcleo y prueba tanto el éxito como el fallo. Documenta solo el comportamiento actual y los requisitos de instalación.
 
 [Arquitectura](ARCHITECTURE.md) · [Mantenimiento](docs/MAINTENANCE.md)
+
+## Regresiones del perfil P3
+
+Con el entorno preparado, ejecuta `PYTHONPATH=src .venv/bin/python -m pytest -q tests/brain/test_p3_native_contract.py tests/test_laya_app_audit.py tests/test_documentation.py` en Linux. En Windows, utiliza el Python de `.venv/Scripts` y configura `PYTHONPATH=src`. Estas pruebas de contrato no sustituyen la ejecución con pesos reales.
+
+Para repetir la auditoría por HTTP con ambos modelos reales, consulta [la guía P3](docs/LAYA_P3.md#reproducir-la-auditoria). El banco usa una vivienda temporal y proveedores de ensayo; no debe apuntar al directorio de datos personal. No uses el test de entrenamiento para seleccionar pesos ni umbrales.

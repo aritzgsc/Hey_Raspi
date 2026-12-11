@@ -31,6 +31,8 @@
 
 Raspi recibe texto o audio, interpreta la intención y propone herramientas. El núcleo valida la identidad, los argumentos y el riesgo antes de ejecutar. Una orden física solo se presenta como aplicada cuando existe un recibo MQTT coherente con la petición; si falta evidencia, el asistente lo indica.
 
+La versión de entrega utiliza **LAYA RASPI P3**, un selector multilingüe ajustado específicamente para Raspi mediante 40.000 decisiones sintéticas de entrenamiento. La integración usa el contrato baseline, vincula argumentos al inventario y comprueba los resultados de las herramientas. Consulta el [entrenamiento, arquitectura de IA y evaluación](docs/LAYA_P3.md).
+
 El procesamiento local evita depender de un servicio de IA remoto para interpretar órdenes domésticas. Las búsquedas e integraciones en línea siguen dependiendo de sus proveedores. Los modelos requieren una instalación y configuración propias.
 
 ## Arquitectura de computadores
@@ -38,10 +40,12 @@ El procesamiento local evita depender de un servicio de IA remoto para interpret
 | Plataforma | Implementación |
 | :--- | :--- |
 | **Raspberry Pi 5** | ARM64, 4 GB de RAM, Raspberry Pi OS de 64 bits, Python. |
-| **Inferencia local** | Laya ONNX P1 + Qwen3.5-0.8B en llama.cpp; reconocimiento de voz y síntesis locales. |
+| **Inferencia local** | LAYA RASPI P3 (ONNX FP32, CPU) + Qwen3.5-0.8B Q4_0 en llama.cpp; reconocimiento de voz y síntesis locales. |
 | **Dispositivos embebidos** | Dos nodos ESP32 por Wi-Fi, DHT11, luz con pulsador y GPIO de silencio de la Pi. |
 | **Comunicación** | IPC local entre servicios, MQTT con Mosquitto y HTTPS para clientes de la LAN. |
 | **Datos y aplicación** | SQLite/FTS5, FastAPI, JavaScript y visualización 2D/3D. |
+
+El 11 de diciembre de 2026, la auditoría de integración P3 alcanzó 14/14 casos (17 turnos), sin escrituras inesperadas detectadas, con ambos modelos reales en la Pi y proveedores de ensayo. La prueba manual posterior con vivienda simulada y proveedores reales obtuvo 24/28 peticiones correctas a la primera, tres parciales y un fallo completo. [Alcance y límites de las mediciones](docs/LAYA_P3.md#evaluacion).
 
 La aplicación separa procesos, solapa operaciones de E/S independientes y aprovecha motores nativos de inferencia. El banco E1–E6 permite evaluar hilos, procesos y concurrencia sin confundir resultados de simulación con hardware físico.
 
@@ -74,7 +78,7 @@ Para usar los ESP32, detén la instancia y ejecuta:
 ./arrancar_vivienda.sh fisica --hardware
 ```
 
-Abre la URL HTTPS que imprime la consola. La vivienda simulada usa el puerto **8766**, la física el **8765**. No compartas certificados privados ni publiques estos puertos en Internet. Consulta la [instalación completa](docs/DEPLOYMENT.md) para bibliotecas del sistema, modelos y certificados.
+Abre la URL HTTPS que imprime la consola. La vivienda simulada usa el puerto **8766**, la física el **8765**. No compartas certificados privados ni publiques estos puertos en Internet. Consulta la [instalación completa](docs/DEPLOYMENT.md) para bibliotecas del sistema, modelos y certificados. Configura primero el perfil P3 en `.env` y coloca su exportación verificada en `.local/models/laya-p3/`; el repositorio no incluye los pesos.
 
 ## Documentación
 
@@ -82,7 +86,7 @@ Abre la URL HTTPS que imprime la consola. La vivienda simulada usa el puerto **8
 | :--- | :--- |
 | Instalar Raspi y acceder desde otro equipo | [Instalación](docs/DEPLOYMENT.md) · [HTTPS](docs/HTTPS.md) |
 | Conectar los ESP32 y comprobar una orden | [Montaje](docs/HARDWARE_PRUEBAS.md) · [MQTT](docs/MQTT.md) |
-| Entender la IA, los procesos y la persistencia | [Arquitectura](ARCHITECTURE.md) · [Contrato del agente](docs/AGENT_PROTOCOL.md) |
+| Entender la IA, los procesos y la persistencia | [Arquitectura](ARCHITECTURE.md) · [Contrato del agente](docs/AGENT_PROTOCOL.md) · [LAYA RASPI P3](docs/LAYA_P3.md) |
 | Aprender a utilizar el panel y el micrófono | [Uso](docs/USER_GUIDE.md) · [Voz](docs/VOICE.md) |
 | Repetir pruebas y medir rendimiento | [Desarrollo](CONTRIBUTING.md) · [Rendimiento](reports/README.md) |
 | Gestionar datos y permisos | [Seguridad](SECURITY.md) · [Mantenimiento](docs/MAINTENANCE.md) |

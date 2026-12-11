@@ -187,6 +187,8 @@ class Brain:
                 "UNKNOWN",
             )
         if identity.channel != "telegram_group":
+            if result["state"] == "NEEDS_INPUT" and session.routing.get("pending_target"):
+                current.pending_target = copy.deepcopy(session.routing["pending_target"])
             current.exchange = (text[:400], result["text"][:400])
             if len(self.context) >= 128:
                 self.context.pop(next(iter(self.context)))

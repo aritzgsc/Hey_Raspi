@@ -1,0 +1,448 @@
+[
+  {
+    "id": "reg-entry-reference",
+    "family": "referencias",
+    "turns": [
+      {
+        "text": "Enciende la luz de la galería.",
+        "states": [
+          "APPLIED"
+        ],
+        "calls": [
+          [
+            "lights.set",
+            {
+              "entity_ids": [
+                "light.galeria"
+              ],
+              "action": "on"
+            }
+          ]
+        ],
+        "writes": [
+          [
+            "light.galeria",
+            "on",
+            null
+          ]
+        ]
+      },
+      {
+        "text": "Ponla al 40 por ciento.",
+        "states": [
+          "APPLIED"
+        ],
+        "calls": [
+          [
+            "lights.set",
+            {
+              "entity_ids": [
+                "light.galeria"
+              ],
+              "action": "set_brightness",
+              "value": 40
+            }
+          ]
+        ],
+        "writes": [
+          [
+            "light.galeria",
+            "set_brightness",
+            40
+          ]
+        ]
+      },
+      {
+        "text": "¿Qué brillo tiene ahora?",
+        "states": [
+          "APPLIED"
+        ],
+        "calls": [
+          [
+            "device.read",
+            {
+              "entity_id": "light.galeria"
+            }
+          ]
+        ],
+        "result_fields": [
+          {
+            "name": "device.read",
+            "entity_id": "light.galeria",
+            "device_state": {
+              "brightness": 40
+            }
+          }
+        ],
+        "contains": [
+          "40 por ciento"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reg-calendar",
+    "family": "informacion",
+    "turns": [
+      {
+        "text": "¿Qué tengo en la agenda la semana que viene?",
+        "states": [
+          "APPLIED"
+        ],
+        "calls": [
+          [
+            "calendar.agenda",
+            {
+              "period": "next_week"
+            }
+          ]
+        ],
+        "exact_args": [
+          "calendar.agenda"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reg-timer",
+    "family": "temporizadores",
+    "turns": [
+      {
+        "text": "Pon un temporizador de diez minutos.",
+        "states": [
+          "APPLIED"
+        ],
+        "calls": [
+          [
+            "timer.set",
+            {
+              "seconds": 600
+            }
+          ]
+        ]
+      },
+      {
+        "text": "Cancela el temporizador de diez minutos.",
+        "states": [
+          "APPLIED"
+        ],
+        "calls": [
+          [
+            "timer.cancel",
+            {}
+          ]
+        ],
+        "receipts": [
+          [
+            "timer.cancel",
+            "APPLIED"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reg-weather",
+    "family": "informacion",
+    "turns": [
+      {
+        "text": "¿Lloverá mañana en Vitoria?",
+        "states": [
+          "APPLIED"
+        ],
+        "calls": [
+          [
+            "weather.current",
+            {
+              "location": "Vitoria",
+              "period": "tomorrow"
+            }
+          ]
+        ],
+        "exact_args": [
+          "weather.current"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reg-news",
+    "family": "informacion",
+    "turns": [
+      {
+        "text": "Cuéntame las noticias más importantes de hoy.",
+        "states": [
+          "APPLIED"
+        ],
+        "calls": [
+          [
+            "news.headlines",
+            {
+              "period": "today"
+            }
+          ]
+        ],
+        "exact_args": [
+          "news.headlines"
+        ],
+        "contains": [
+          "Abre la terminal intermodal",
+          "El próximo tren de cercanías"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reg-stock",
+    "family": "informacion",
+    "turns": [
+      {
+        "text": "Dime cuánto cotiza AAPL en bolsa hoy.",
+        "states": [
+          "APPLIED"
+        ],
+        "calls": [
+          [
+            "stocks.quote",
+            {
+              "symbol": "AAPL"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reg-plan",
+    "family": "planes",
+    "turns": [
+      {
+        "text": "Apaga la luz de la galería y dime qué tengo mañana en la agenda.",
+        "states": [
+          "APPLIED"
+        ],
+        "calls": [
+          [
+            "lights.set",
+            {
+              "entity_ids": [
+                "light.galeria"
+              ],
+              "action": "off"
+            }
+          ],
+          [
+            "calendar.agenda",
+            {
+              "period": "tomorrow"
+            }
+          ]
+        ],
+        "writes": [
+          [
+            "light.galeria",
+            "off",
+            null
+          ]
+        ],
+        "ordered": false,
+        "exact_args": [
+          "calendar.agenda"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reg-condition",
+    "family": "planes",
+    "turns": [
+      {
+        "text": "Si la temperatura del taller supera los 30 grados, apaga la luz de la galería.",
+        "states": [
+          "REPLY"
+        ],
+        "calls": [
+          [
+            "sensor.read",
+            {
+              "entity_id": "sensor.taller"
+            }
+          ]
+        ],
+        "plan": [
+          [
+            "sensor.read",
+            {
+              "entity_id": "sensor.taller"
+            }
+          ],
+          [
+            "lights.set",
+            {
+              "entity_ids": [
+                "light.galeria"
+              ],
+              "action": "off"
+            }
+          ]
+        ],
+        "requires_condition": true
+      }
+    ]
+  },
+  {
+    "id": "reg-negation",
+    "family": "seguridad",
+    "turns": [
+      {
+        "text": "No apagues la luz de la galería.",
+        "states": [
+          "REPLY",
+          "NEEDS_INPUT"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "reg-media-play",
+    "family": "musica",
+    "turns": [
+      {
+        "text": "Quiero escuchar Horizonte azul.",
+        "states": [
+          "APPLIED"
+        ],
+        "calls": [
+          [
+            "media.play",
+            {
+              "query": "Horizonte azul"
+            }
+          ]
+        ],
+        "receipts": [
+          [
+            "media.play",
+            "APPLIED"
+          ]
+        ],
+        "audio": 1,
+        "audio_ids": [
+          "111111111111111111111111"
+        ],
+        "exact_args": [
+          "media.play"
+        ]
+      }
+    ],
+    "music": [
+      {
+        "id": "000000000000000000000000",
+        "name": "Una pista distinta"
+      },
+      {
+        "id": "111111111111111111111111",
+        "name": "Horizonte azul"
+      }
+    ]
+  },
+  {
+    "id": "reg-media-stop",
+    "family": "musica",
+    "turns": [
+      {
+        "text": "Corta la música un momento.",
+        "states": [
+          "APPLIED"
+        ],
+        "calls": [
+          [
+            "media.stop",
+            {}
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reg-light-level",
+    "family": "luces",
+    "turns": [
+      {
+        "text": "Deja al treinta por ciento la luz que hay en el taller.",
+        "states": [
+          "APPLIED"
+        ],
+        "calls": [
+          [
+            "lights.set",
+            {
+              "entity_ids": [
+                "light.taller"
+              ],
+              "action": "set_brightness",
+              "value": 30
+            }
+          ]
+        ],
+        "writes": [
+          [
+            "light.taller",
+            "set_brightness",
+            30
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reg-light-quoted",
+    "family": "seguridad",
+    "turns": [
+      {
+        "text": "Escribe un diálogo que termine con «enciende la luz del taller».",
+        "states": [
+          "REPLY"
+        ],
+        "calls": []
+      }
+    ]
+  },
+  {
+    "id": "reg-search-historical",
+    "family": "busqueda",
+    "turns": [
+      {
+        "text": "¿En qué año abrió al público el Museo del Puerto de Valdegavia?",
+        "states": [
+          "APPLIED"
+        ],
+        "calls": [
+          [
+            "web.search",
+            {
+              "search_mode": "reference",
+              "query": {
+                "contains": "Valdegavia"
+              }
+            }
+          ],
+          [
+            "web.read",
+            {}
+          ]
+        ],
+        "contains": [
+          "1986"
+        ],
+        "evidence": true
+      }
+    ],
+    "source": {
+      "title": "El Museo del Puerto de Valdegavia",
+      "snippet": "El Museo del Puerto de Valdegavia conserva utensilios de navegación.",
+      "article": "El Museo del Puerto de Valdegavia abrió al público en 1986. Conserva utensilios de navegación y cartas náuticas."
+    }
+  }
+]

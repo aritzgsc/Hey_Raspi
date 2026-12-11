@@ -73,7 +73,7 @@ class Engine:
 
         self.agent = Agent(self)
         if self.brain_mode == "laya":
-            if os.getenv("HEYRASPI_LAYA_PROTOCOL") == "pilot1":
+            if os.getenv("HEYRASPI_LAYA_PROTOCOL") == "pilot1" or os.getenv("HEYRASPI_DECISION_MODEL") == "p3":
                 from heyraspi.brain.laya_pilot import PilotLayaBrain
 
                 self.brain = PilotLayaBrain(self)

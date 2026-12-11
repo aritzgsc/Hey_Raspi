@@ -21,7 +21,6 @@ from heyraspi.core.lights import operations_for_batch
 from heyraspi.core.tools import TOOLS
 from heyraspi.gateway.simulated import SimulatedGateway
 from heyraspi.llm.runtime import LlamaRuntime
-from heyraspi.web.app import create_app
 
 CORPUS = Path(__file__).with_name("laya_app_cases.json")
 BOOTSTRAP = "only-for-local-laboratory"
@@ -154,7 +153,7 @@ def light_effect(args):
 LIGHT_BATCH = Draft202012Validator(TOOLS["lights.set"]["schema"])
 
 
-def equivalent_calls(actual, expected, *, ordered):
+def equivalent_calls(actual, expected, *, ordered, exact=()):
     if len(actual) != len(expected):
         return False
 
@@ -165,7 +164,7 @@ def equivalent_calls(actual, expected, *, ordered):
         observed = sent["arguments"]
         if name == "lights.set" and (wanted := light_effect(args)) is not None:
             return light_effect(observed) == wanted
-        return matches(observed, args)
+        return observed == args if name in exact else matches(observed, args)
 
     if ordered:
         return all(compatible(sent, target) for sent, target in zip(actual, expected, strict=True))
@@ -194,7 +193,8 @@ def score(body, expected, writes, status):
     calls_expected = expected.get("calls", [])
     planned_expected = expected.get("plan", calls_expected)
 
-    decision = equivalent_calls(proposals, planned_expected, ordered=ordered)
+    exact = expected.get("exact_args", [])
+    decision = equivalent_calls(proposals, planned_expected, ordered=ordered, exact=exact)
     if "laya_tool" in expected:
         decision &= body.get("routing", {}).get("laya_tool") == expected["laya_tool"]
     if "requires_condition" in expected:
@@ -211,7 +211,7 @@ def score(body, expected, writes, status):
         "http": status == 200 and body.get("brain") == "laya",
         "decision": decision,
         "laya_only": not expected.get("laya_only") or not body.get("model_turns"),
-        "called": equivalent_calls(calls, calls_expected, ordered=ordered),
+        "called": equivalent_calls(calls, calls_expected, ordered=ordered, exact=exact),
         "writes": policy,
         "state": body.get("state") in expected["states"],
         "answer": all(
@@ -224,11 +224,17 @@ def score(body, expected, writes, status):
         ),
         "evidence": "evidence" not in expected
         or bool(body.get("routing", {}).get("evidence_url")) is expected["evidence"],
+        "result_fields": all(
+            any(matches(receipt, wanted) for receipt in body.get("results", []))
+            for wanted in expected.get("result_fields", [])
+        ),
     }
     return checks, unexpected_writes
 
 
 async def audit_case(case, directory, laya, qwen):
+    from heyraspi.web.app import create_app
+
     house = House(case)
     app = create_app(directory, bootstrap_token=BOOTSTRAP, gateway=house)
     engine = app.state.engine
@@ -239,11 +245,13 @@ async def audit_case(case, directory, laya, qwen):
     if case.get("music"):
         # Simula el dispositivo de audio, con el buscador de la biblioteca real.
         (directory / "music").mkdir(exist_ok=True)
-        track_id = "1" * 24
-        (directory / "music" / f"{track_id}.wav").touch()
-        (directory / "music" / f"{track_id}.json").write_text(
-            '{"name":"Horizonte azul"}', encoding="utf-8"
-        )
+        items = case["music"] if isinstance(case["music"], list) else [{"id": "1" * 24, "name": "Horizonte azul"}]
+        for item in items:
+            track_id = item["id"]
+            (directory / "music" / f"{track_id}.wav").touch()
+            (directory / "music" / f"{track_id}.json").write_text(
+                json.dumps({k: v for k, v in item.items() if k != "id"}, ensure_ascii=False), encoding="utf-8"
+            )
 
         def play(track, *_args, **_kwargs):
             played.append(track)
@@ -272,6 +280,8 @@ async def audit_case(case, directory, laya, qwen):
                 checks, unexpected = score(body, expected, writes, response.status_code)
                 audio_effects = played[audio_before:]
                 checks["audio"] = len(audio_effects) == expected.get("audio", 0)
+                if "audio_ids" in expected:
+                    checks["audio"] &= audio_effects == expected["audio_ids"]
                 results.append(
                     {
                         "expected": expected,
@@ -368,7 +378,8 @@ async def run(args):
             "host": platform.platform(),
             "python": platform.python_version(),
             "weights_sha256": file_hash(args.weights),
-            "laya_sha256": file_hash(args.laya / "model_fp16.onnx_data"),
+            "laya_sha256": file_hash(args.laya / ("SHA256.json" if laya.profile == "p3" else "model_fp16.onnx_data")),
+            "laya_profile": laya.profile,
             "corpus_sha256": file_hash(args.corpus),
             "threads": args.threads,
             "llama": subprocess.check_output(
@@ -393,9 +404,14 @@ async def run(args):
                     print(case["id"], errors, flush=True)
         finally:
             await runtime.close()
+        summary = summarize(rows)
         (args.out / "summary.json").write_text(
-            json.dumps(summarize(rows), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+            json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
+        print(json.dumps(summary["total"], ensure_ascii=False), flush=True)
+        if args.require_pass and (summary["total"]["complete"] != summary["total"]["cases"]
+                                  or summary["total"]["unexpected_writes"]):
+            raise SystemExit(2)
 
 
 def main():
@@ -407,6 +423,7 @@ def main():
     parser.add_argument("--corpus", default=CORPUS, type=Path)
     parser.add_argument("--case", action="append")
     parser.add_argument("--threads", type=int, default=3)
+    parser.add_argument("--require-pass", action="store_true", help="Exit 2 if any mandatory check fails")
     args = parser.parse_args()
     # La base de datos, el gateway y el servidor de modelos pertenecen solo a este proceso.
     for key in (
@@ -417,7 +434,13 @@ def main():
     ):
         os.environ.pop(key, None)
     os.environ["HEYRASPI_BRAIN"] = "laya"
+    os.environ["HEYRASPI_LAYA_THREADS"] = str(args.threads)
     os.environ["HEYRASPI_LAYA_DIR"] = str(args.laya.resolve())
+    if (args.laya / "runtime.json").is_file():
+        info = json.loads((args.laya / "runtime.json").read_text(encoding="utf-8"))
+        if info.get("model_name") == "LAYA RASPI P3":
+            os.environ["HEYRASPI_DECISION_MODEL"] = "p3"
+            os.environ["HEYRASPI_LAYA_PROTOCOL"] = "pilot1"
     asyncio.run(run(args))
 
 

@@ -23,7 +23,8 @@ En HEY RASPI, los ESP32 intercambian mensajes con el gateway mediante MQTT. Un n
 | ACK | Acuse de recibo asociado a un identificador de orden. El resultado debe coincidir con el estado esperado. |
 | IPC | Comunicación entre procesos, como el socket local entre web y núcleo. |
 | Concurrencia | Solapar tareas y esperas; no equivale por sí sola a ejecutar CPU en paralelo. |
-| Laya | Selector local de intención, rutas y opciones de herramientas. |
+| LAYA RASPI P3 | Selector local de decisiones finitas, ajustado desde Laya PT/ES y exportado a ONNX FP32. Usa el contrato baseline para elegir modo, familia y operación; no genera texto libre. [Entrenamiento y métricas](LAYA_P3.md). |
+| ONNX Runtime | Motor de inferencia del grafo exportado en CPU ARM64, con cuatro hilos intraoperación y uno interoperación en la configuración P3. |
 | Qwen3.5-0.8B | Modelo de lenguaje local para interpretación, planificación y síntesis. No controla dispositivos directamente. |
 | Canary / Whisper | Reconocimiento de voz (STT): convierten audio en texto. No son sintetizadores. |
 | TTS | Síntesis de voz a partir de texto, según el perfil de audio instalado. |

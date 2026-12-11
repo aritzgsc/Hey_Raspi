@@ -16,6 +16,7 @@ from heyraspi.brain.tool_routing import USES, eligible_tools
 from heyraspi.core.agent import Session
 from heyraspi.core.catalog import sync_rooms
 from heyraspi.core.models import PolicyError, Proposal
+from heyraspi.core.router import action_text
 
 DOMAINS = {
     "house": ("device.read", "sensor.read", "lights.set", "simulation.set"),
@@ -293,6 +294,7 @@ def parse_plan(decision, schemas, entities, *, selected=None):
 
 class LayaBrain(Brain):
     profile = "laya"
+    requires_laya_review = True
 
     async def pick(self, session, state, question, options):
         if not options or not laya_available(self.engine):
@@ -573,6 +575,27 @@ class LayaBrain(Brain):
                 else json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
             },
         ]
+        if selected == "media.play" and not self.requires_laya_review:
+            # An empty object is a valid, unrestricted request; an unresolved
+            # filter is null, not an empty object. Only explicit filters are copied.
+            prompt = ("Extrae SOLO los filtros musicales expresos del mensaje actual. "
+                      "query = título de obra, canción o artista. style = género o estilo. "
+                      "Copia únicamente las palabras que identifican ese filtro, nunca la orden, "
+                      "ni la palabra música o audio como categoría general. "
+                      'Si no hay ningún filtro, devuelve {"args":{}}. '
+                      'Si hay una referencia sin resolver, una exclusión, negación o condición que no cabe '
+                      'en los argumentos, devuelve {"args":null}. No inventes filtros ni elimines restricciones.')
+            messages = [{"role": "system", "content": prompt}]
+            for text, value in (
+                ("Me gustaría escuchar algo.", {"args": {}}),
+                ("Reproduce una canción cualquiera.", {"args": {}}),
+                ("Pon algo de jazz.", {"args": {"style": "jazz"}}),
+                ("Quiero escuchar a Vivaldi.", {"args": {"query": "Vivaldi"}}),
+                ("No reproduzcas audio.", {"args": None}),
+            ):
+                messages.extend([{"role":"user","content":text},
+                                 {"role":"assistant","content":json.dumps(value,ensure_ascii=False,separators=(",",":"))}])
+            messages.append({"role":"user","content":session.user_text})
         role = "arguments" if selected else "plan"
         async with (
             inference_budget(session, 30 if selected else 45, role),
@@ -581,7 +604,10 @@ class LayaBrain(Brain):
             session.routing_turns += 1
             started = perf_counter()
             try:
-                reply = await fn(messages, contract, max_tokens=512 if not selected else 224)
+                max_tokens = 512 if not selected else 224
+                if selected == "media.play" and not self.requires_laya_review:
+                    max_tokens = 96
+                reply = await fn(messages, contract, max_tokens=max_tokens)
             finally:
                 session.timings["qwen_ms"] = (
                     session.timings.get("qwen_ms", 0.0) + (perf_counter() - started) * 1000
@@ -610,6 +636,35 @@ class LayaBrain(Brain):
             if value["args"] is None:
                 return "ask", []
             args = value["args"]
+            if selected == "media.play" and not self.requires_laya_review:
+                args = {key: val.strip() for key, val in args.items() if val.strip()}
+
+                def words(value):
+                    return "".join(c if c.isalnum() else " " for c in action_text(value)).split()
+
+                literal = " " + " ".join(words(session.user_text)) + " "
+                tracks = getattr(self.engine.media, "tracks", None)
+                if tracks:
+                    # A unique literal title cannot be discarded by the optional
+                    # argument extractor. Use the actual library metadata.
+                    titles = {item["name"] for item in tracks() if item.get("name")
+                              and len(words(item["name"])) >= 1
+                              and len(" ".join(words(item["name"]))) >= 4
+                              and " ".join(words(item["name"])) not in {"musica", "audio", "cancion", "pista"}
+                              and " " + " ".join(words(item["name"])) + " " in literal}
+                    maximal = [title for title in titles if not any(
+                        title != other and " " + " ".join(words(title)) + " " in " " + " ".join(words(other)) + " "
+                        for other in titles)]
+                    if len(maximal) > 1:
+                        raise Clarify("¿Qué pista quieres escuchar primero?")
+                    if maximal:
+                        title = maximal[0]
+                        args["query"] = title
+                        session.routing["bound_media_title"] = title
+                if any(not words(val) or " " + " ".join(words(val)) + " " not in literal for val in args.values()):
+                    raise Clarify("No he podido vincular ese filtro musical a la petición.")
+                if self.engine.media.select(args.get("query", ""), args.get("style", "")) is None:
+                    raise Clarify("No hay una pista de la biblioteca que coincida con lo que pides.")
             if selected in {"shopping.add", "shopping.check"}:
                 text = session.user_text
                 for i, item in enumerate(args["items"]):
@@ -630,7 +685,8 @@ class LayaBrain(Brain):
             "additionalProperties": False,
         }
         prompt = (
-            "Comprueba si el plan coincide con lo que pide la persona, por su significado. "
+            "Comprueba si el plan cubre TODAS las tareas pedidas y ninguna tarea distinta. "
+            "Una lectura ajena o una tarea omitida también invalida el plan, aunque no haya escrituras. "
             "El campo autorizado indica solo esa coincidencia; el programa comprueba los permisos. "
             "Autoriza si los cambios del plan corresponden al significado de la petición, "
             "aunque esté expresada de forma coloquial o use una referencia inequívoca. "
@@ -672,7 +728,7 @@ class LayaBrain(Brain):
         )
         if not permitted:
             raise Clarify(
-                "No he podido vincular ese cambio con lo que pides. ¿Qué quieres cambiar?"
+                "No he podido vincular el plan completo con lo que pides. ¿Puedes concretarlo?"
             )
 
     async def review_intent(self, session, data):
@@ -690,7 +746,8 @@ class LayaBrain(Brain):
         # Deliberación sobre una propuesta concreta. La autorización sigue en preflight.
         danger = [node for node in nodes if node.writes]
         entities = self.engine.gateway.entities
-        if danger:
+        review_read_plan = not self.requires_laya_review and session.routing.get("resolved_tool") == "plan"
+        if danger or review_read_plan:
             details = [
                 {
                     "herramienta": n.task.tool,
@@ -716,9 +773,12 @@ class LayaBrain(Brain):
                 ensure_ascii=False,
                 separators=(",", ":"),
             )
-            verdict = await self.review_intent(session, data)
-            if verdict != "permit":
-                raise Clarify("¿Puedes confirmar qué acción quieres y sobre qué destino?")
+            if self.requires_laya_review:
+                verdict = await self.review_intent(session, data)
+                if verdict != "permit":
+                    raise Clarify("¿Puedes confirmar qué acción quieres y sobre qué destino?")
+            else:
+                session.routing["semantic_review_backend"] = "qwen"
             await self.review_writes(
                 session, json.dumps(review_data, ensure_ascii=False, separators=(",", ":"))
             )
@@ -747,17 +807,15 @@ class LayaBrain(Brain):
                 ensure_ascii=False,
                 separators=(",", ":"),
             )
-            verdict = await self.pick(
-                session,
-                data,
-                "¿Se pide esta consulta pública y coincide con el tema y el alcance solicitados?",
-                {
-                    "public": "Consulta pública solicitada, con el proveedor correcto, sin datos personales ni de casa.",
-                    "reject": "Tema privado, distinto, casual, destino interior o consulta no solicitada.",
-                },
-            )
+            verdict = await self.review_public_query(session, data)
             if verdict != "public":
                 raise PolicyError("No he podido vincular esa consulta pública con la petición.")
+
+    async def review_public_query(self, session, data):
+        return await self.pick(session, data,
+            "¿Se pide esta consulta pública y coincide con el tema y el alcance solicitados?",
+            {"public": "Consulta pública solicitada, con el proveedor correcto, sin datos personales ni de casa.",
+             "reject": "Tema privado, distinto, casual, destino interior o consulta no solicitada."})
 
     async def research_step(self, session, node, progress):
         # Cada rama de investigación tiene sus propias fuentes y resultados.

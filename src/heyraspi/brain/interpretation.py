@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from heyraspi.brain.model_routing import laya_available, select_laya
 from heyraspi.brain.numbers import duration, number
-from heyraspi.brain.plan import COMPARISONS, Condition, Node
+from heyraspi.brain.plan import COMPARISONS, Clarify, Condition, Node
 from heyraspi.brain.receipts import interval
 from heyraspi.core.models import Proposal
 from heyraspi.core.router import action_text
@@ -42,6 +42,34 @@ READ_REQUEST = re.compile(
     r"\b(?:dime|decirme|consult[ao]r?|comprueb[ae]|comprobar|lee|leer|mira|muestra|verifica|saber)\b"
 )
 UNITS = re.compile(r"(?<!\w)(grados?(?: celsius)?|°c|%|por ciento|minutos?|segundos?|horas?)(?!\w)")
+
+
+def percentage_text(text):
+    return re.sub(r"(?<=\d)%", " %", action_text(text))
+
+
+def explicit_level(text):
+    """Bind an absolute target value, never a relative change or an observed level."""
+    plain = percentage_text(text)
+    amount = quantity(plain)
+    if not amount or amount[0] != "humidity":
+        return None
+    # Do not mistake a restriction or observed measurement for the new value.
+    if re.search(r"\b(?:si|que (?:esta|este|tiene|tenia|marca|mide)|cuando|excepto|salvo)\b", plain):
+        return None
+    spans = (re.match(r"(?:(?:un|el)\s+)?(.+?)\s*(?:%|por ciento)(?!\w)", plain[prep.end():])
+             for prep in re.finditer(r"\b(?:al|a|hasta|en)\s+", plain))
+    if not any(match and number(match[1]) == amount[1] for match in spans):
+        return None
+    value = amount[1]
+    if value != int(value):
+        raise Clarify("Indica un porcentaje entero entre 0 y 100.")
+    return int(value)
+
+
+def mentions_percentage(text):
+    return bool(re.search(r"%|\bpor ciento\b", percentage_text(text)))
+
 
 
 def polite_request(text):

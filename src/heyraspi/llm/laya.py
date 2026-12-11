@@ -1,6 +1,7 @@
 """Decisiones cerradas mediante Laya multilingüe ONNX, con inferencia local en CPU."""
 
 import asyncio
+import hashlib
 import json
 import logging
 import math
@@ -35,6 +36,24 @@ class Laya:
         self.session: InferenceSession | None = None
         self.failed = False
         self.calibration = None
+        self.profile = "p1"
+        self.manifest = {}
+        metadata = self.folder / "runtime.json"
+        requested = os.getenv("HEYRASPI_DECISION_MODEL") == "p3"
+        if metadata.is_file():
+            info = json.loads(metadata.read_text(encoding="utf-8"))
+            if info.get("model_name") == "LAYA RASPI P3":
+                if (info.get("protocol") != "laya-0.3.11-choice"
+                        or info.get("graph") != "model.onnx" or info.get("verified") is not True):
+                    raise ValueError("Exportacion P3 no verificada")
+                self.profile = "p3"
+                self.manifest = json.loads((folder / "SHA256.json").read_text(encoding="utf-8"))
+                if not {"model.onnx", "runtime.json", "tokenizer.json"} <= set(self.manifest):
+                    raise ValueError("Manifiesto P3 incompleto")
+                if any(Path(name).name != name or name in ("", ".", "..") for name in self.manifest):
+                    raise ValueError("Ruta no valida en el manifiesto P3")
+        if requested and self.profile != "p3":
+            raise ValueError("Se solicito P3, pero HEYRASPI_LAYA_DIR no contiene P3")
 
     @classmethod
     def configured(cls, data: Path, *, shared: Path | None = None):
@@ -60,6 +79,8 @@ class Laya:
 
     @property
     def installed(self) -> bool:
+        if self.profile == "p3":
+            return not self.failed and all((self.folder / name).is_file() for name in self.manifest)
         return not self.failed and all(
             (self.folder / name).is_file()
             for name in ("model_fp16.onnx", "model_fp16.onnx_data", "tokenizer.json")
@@ -68,6 +89,8 @@ class Laya:
     def _predict(
         self, text: str, question: str, options: dict[str, str]
     ) -> tuple[str | None, float | None, float | None]:
+        if self.profile == "p3":
+            return self._predict_ptes(text, question, options)
         import numpy as np
         import onnxruntime as ort
         from tokenizers import Tokenizer
@@ -125,6 +148,38 @@ class Laya:
         top = float(ordered[-1])
         margin = top - float(ordered[-2]) if len(ordered) > 1 else top
         choice = list(options)[best] if top >= limit and margin >= self.MIN_MARGIN else None
+        return choice, top, margin
+
+    def _predict_ptes(self, text, question, options):
+        from heyraspi.llm.laya_ptes_runtime import predictor
+
+        if not 2 <= len(options) <= 64:
+            return None, None, None
+        if self.session is None:
+            for name, expected in self.manifest.items():
+                with (self.folder / name).open("rb") as stream:
+                    if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
+                        raise ValueError(f"SHA256 P3 incorrecto: {name}")
+            self.session = predictor(self.folder, threads=self.thread_count())
+            log.info("LAYA RASPI P3: ONNX y tokenizer verificados, contrato baseline")
+        try:
+            answer = self.session(text, {"decision": {
+                "type": "choice", "instructions": question, "criteria": options,
+            }})["answers"]["decision"]
+        except ValueError as exc:
+            if str(exc).startswith(("PT/ES: context exceeds checkpoint budget", "PT/ES: invalid sequence")):
+                return None, None, None
+            raise
+        probs = answer["probabilities"]
+        if set(probs) != set(options) or any(
+            type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 1
+            for value in probs.values()
+        ) or abs(sum(probs.values()) - 1) > 0.01:
+            raise ValueError("Probabilidades P3 no validas")
+        order = sorted(options, key=probs.get, reverse=True)
+        top = float(probs[order[0]])
+        margin = top - float(probs[order[1]])
+        choice = order[0] if top >= self.MIN_TOP_PROBABILITY and margin >= self.MIN_MARGIN else None
         return choice, top, margin
 
     async def choose_with_metrics(

@@ -7,7 +7,7 @@ Consulta la guía que necesitas según lo que quieras hacer. Los comandos se eje
 | Empezar | Construir y conectar | Entender y comprobar |
 | :--- | :--- | :--- |
 | [Primeros pasos](GETTING_STARTED.md) · [Instalación](DEPLOYMENT.md) | [Montaje físico y ESP32](HARDWARE_PRUEBAS.md) | [Arquitectura de computadores](../ARCHITECTURE.md) |
-| [Guía visual de uso](USER_GUIDE.md) | [Contrato MQTT](MQTT.md) | [Contrato del agente](AGENT_PROTOCOL.md) |
+| [Guía visual de uso](USER_GUIDE.md) | [Contrato MQTT](MQTT.md) | [Contrato del agente](AGENT_PROTOCOL.md) · [Entrenamiento e integración P3](LAYA_P3.md) |
 | [HTTPS en la red local](HTTPS.md) | [Voz y audio](VOICE.md) | [Pruebas y rendimiento](../reports/README.md) |
 | [Mantenimiento y diagnóstico](MAINTENANCE.md) | [Música y cuentas conectadas](MUSIC.md) | [Conceptos técnicos](CONCEPTOS_TECNICOS.md) |
 | [Seguridad](../SECURITY.md) | [Telegram](TELEGRAM.md) | [Conocimiento local](KNOWLEDGE_BASE.md) |

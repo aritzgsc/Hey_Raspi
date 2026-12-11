@@ -6,6 +6,12 @@
 
 El núcleo comparte un mismo contrato para los canales web, voz y Telegram. La identidad y el canal los establece el servidor. El modelo recibe un catálogo acotado y propone operaciones estructuradas; el ejecutor valida argumentos, riesgo, destino y permisos antes de actuar.
 
+## Contrato de decisión P3
+
+El envoltorio de decisión (pregunta cerrada, opciones etiquetadas y estado JSON) no es el protocolo de ejecución `raspi.agent.v1`. La clasificación baseline de P3 se comparte con el laboratorio en [laya_pilot_contract.py](../src/heyraspi/brain/laya_pilot_contract.py). La aplicación vincula entidades, valores, referencias y condiciones y, cuando hace falta, utiliza Qwen para completar o revisar la propuesta. El [modelo P3](LAYA_P3.md) no puede ejecutar herramientas por sí solo.
+
+Una puntuación alta no demuestra que la intención se haya interpretado correctamente; `APPLIED` acredita el resultado de la herramienta, no la interpretación de toda la petición.
+
 ## Petición y herramientas
 
 Ejemplo de envoltorio del protocolo del agente:

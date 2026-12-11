@@ -19,13 +19,30 @@ HEY RASPI es un sistema doméstico distribuido: una Raspberry Pi concentra la l�
 | Periféricos | GPIO de silencio y comunicación con nodos | [`hardware/`](src/heyraspi/hardware/) |
 | Integraciones | Fuentes web, meteorología, agenda y documentos | [`integrations/`](src/heyraspi/integrations/) |
 
-La aplicación utiliza una Raspberry Pi 5 ARM64 con 4 GB. En una instalación de referencia, Laya ONNX P1 actúa como selector local y Qwen3.5-0.8B se ejecuta mediante llama.cpp. Los pesos no están incluidos en el repositorio y deben configurarse de acuerdo con la [instalación](docs/DEPLOYMENT.md).
+La aplicación utiliza una Raspberry Pi 5 ARM64 con 4 GB. En una instalación de referencia, LAYA RASPI P3, ajustado desde Laya PT/ES (321.908.995 parámetros), actúa como selector local ONNX FP32 en CPU con cuatro hilos; Qwen3.5-0.8B Q4_0 se ejecuta mediante llama.cpp. Los pesos no están incluidos en el repositorio y deben configurarse de acuerdo con la [instalación](docs/DEPLOYMENT.md).
 
 ## 2. Del lenguaje a la acción
 
 ![Interpretación, validación y ejecución](docs/assets/raspi-flujo.svg)
 
-**Laya** resuelve decisiones acotadas: intención, ruta, opciones de herramientas y contexto. **Qwen** complementa la interpretación, los planes abiertos y la síntesis. El núcleo valida las propuestas con el catálogo de herramientas, las entidades reales de la vivienda y la política del canal y de la cuenta.
+**P3** clasifica decisiones acotadas: modo, familia y operación. La integración nativa usa las mismas preguntas, orden de opciones y serialización baseline que el laboratorio, con el catálogo realmente disponible. La primera clasificación de una petición nueva no arrastra indiscriminadamente los turnos anteriores. Las referencias y aclaraciones se vinculan al estado de la sesión y al inventario antes de volver a decidir.
+
+**Qwen** completa los argumentos abiertos, recupera decisiones no resueltas, interpreta planes y revisa propuestas cuando corresponde. No se repiten decisiones ya determinadas sin necesidad. Los analizadores de argumentos conservan destinos, cantidades, intervalos y condiciones explícitos. El núcleo verifica catálogo, esquema, identidad, riesgo, autorización, dependencias y recibos. La revisión de Qwen no sustituye a estas comprobaciones.
+
+```mermaid
+flowchart TD
+    A[Texto o STT] --> B[Peticion actual y contexto pertinente]
+    B --> C[P3 ONNX: modo / familia / operacion]
+    C --> D[Argumentos, referencias y plan]
+    D --> E[Qwen local: recuperacion / revision / sintesis]
+    E --> F[Nucleo: esquema, permisos y condiciones]
+    F --> G[Herramientas y gateway]
+    G --> H[Recibos, fuentes y respuesta]
+    C --> I[Aclaracion / conversacion / no actuar]
+    F --> I
+```
+
+El [documento de P3](docs/LAYA_P3.md) describe el modelo, su entrenamiento, la integración y sus límites.
 
 Ejemplo: «Apaga la luz del escritorio y dime qué temperatura hace».
 
@@ -67,7 +84,7 @@ Con cuatro GB de RAM conviene medir conjuntamente inferencia, audio, web y núcl
 
 El banco E1–E6 permite comparar cargas de CPU, solapamiento de etapas, concurrencia MQTT y procesos. La aceleración se calcula como **S(p) = T(1) / T(p)** y la eficiencia como **E(p) = S(p) / p**. El gráfico muestra mediciones existentes de portátil, no latencias de voz ni mediciones de Raspberry Pi. El [informe de rendimiento](reports/README.md) explica el contexto y cómo repetirlas.
 
-Las pruebas unitarias, el recorrido web, las mediciones y la demostración con hardware físico son comprobaciones complementarias; ninguna sustituye a las demás.
+Las pruebas unitarias, el recorrido web, las mediciones y la demostración con hardware físico son comprobaciones complementarias; ninguna sustituye a las demás. La auditoría P3 de 14 casos y 17 turnos ejecuta el asistente por HTTP con los dos modelos reales y servicios de ensayo. La prueba manual con servicios reales se documenta por separado en [LAYA RASPI P3](docs/LAYA_P3.md#evaluacion).
 
 ## 6. Seguridad y límites
 
