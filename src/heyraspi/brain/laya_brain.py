@@ -742,12 +742,16 @@ class LayaBrain(Brain):
             },
         )
 
+    def semantic_review_required(self, session, state, nodes):
+        """Legacy profiles require independent review of every write."""
+        return True
+
     async def approve_plan(self, session, state, nodes):
         # Deliberación sobre una propuesta concreta. La autorización sigue en preflight.
         danger = [node for node in nodes if node.writes]
         entities = self.engine.gateway.entities
         review_read_plan = not self.requires_laya_review and session.routing.get("resolved_tool") == "plan"
-        if danger or review_read_plan:
+        if (danger or review_read_plan) and self.semantic_review_required(session, state, nodes):
             details = [
                 {
                     "herramienta": n.task.tool,

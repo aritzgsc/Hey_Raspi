@@ -6,6 +6,7 @@ import re
 from dataclasses import replace
 from time import perf_counter
 
+from heyraspi.brain.deterministic_review import WRITES, candidate, certify, literal_stock, timer_duration
 from heyraspi.brain.interpretation import (
     explicit_comparison, explicit_level, mentions_percentage, parts, quantity,
 )
@@ -776,6 +777,36 @@ class PilotLayaBrain(LayaBrain):
             == "charla"
         )
 
+    def bind_deterministic(self, session, tool):
+        """Bind only the tool already selected by the baseline route."""
+        if not self.is_p3 or session.routing.get("route_source") != "laya":
+            return None
+        if tool not in WRITES | {"stocks.quote", "memory.list"}:
+            return None
+        proposal = candidate(self.engine, session.identity, session.user_text, tool)
+        if proposal is not None:
+            session.routing.setdefault("literal_bindings", []).append(tool)
+        return proposal
+
+    def semantic_review_required(self, session, state, nodes):
+        if not self.is_p3:
+            return super().semantic_review_required(session, state, nodes)
+        if session.routing.get("route_source") != "laya":
+            session.routing["review_policy"] = {"backend": "qwen", "reason": "route_recovery_or_context"}
+            return True
+        verdict, reason = certify(self.engine, session, nodes)
+        session.routing["review_policy"] = {"backend": "qwen", "reason": reason}
+        if verdict == "mismatch":
+            session.routing["review_policy"]["backend"] = "deterministic"
+            session.routing["write_review"] = "rejected"
+            raise Clarify("La propuesta no coincide con los argumentos de tu petición. No he cambiado nada.")
+        if verdict == "matched":
+            session.routing["review_policy"]["backend"] = "deterministic"
+            session.routing["semantic_review_backend"] = "deterministic"
+            session.routing["write_review"] = "not_required"
+            return False
+        return True
+
     async def approve_plan(self, session, state, nodes):
         reference = session.routing.get("resolved_reference") if self.is_p3 else None
         if reference and (len(nodes) != 1 or nodes[0].task.tool not in {"lights.set", "device.read", "sensor.read", "simulation.set"}
@@ -813,7 +844,8 @@ class PilotLayaBrain(LayaBrain):
         for node in nodes:
             if node.task.tool == "timer.set":
                 amount = quantity(action_text(node.clause).strip(" .?!¿¡"))
-                expected = (
+                literal_seconds = timer_duration(node.clause) if self.is_p3 else None
+                expected = literal_seconds if literal_seconds is not None else (
                     amount[1]
                     if amount and amount[0] == "seconds"
                     else session.routing.get("timer_followup_seconds")
@@ -901,7 +933,8 @@ class PilotLayaBrain(LayaBrain):
         args = public["argumentos"]
         if not personal_context_request(session.user_text) and not re.search(r'["«»“”]|\b(?:no|nunca|jamas|si|excepto|salvo)\b', action_text(session.user_text)):
             bound = (weather_request(session.user_text) if tool == "weather.current"
-                     else bound_news_arguments(session.user_text) if tool == "news.headlines" else None)
+                     else bound_news_arguments(session.user_text) if tool == "news.headlines"
+                     else literal_stock(session.user_text) if tool == "stocks.quote" else None)
             if bound and bound.tool == tool:
                 # Independently parsed, literal read parameters. This is not a
                 # second routing decision. Privacy/permissions still run in preflight.
@@ -1682,6 +1715,10 @@ class PilotLayaBrain(LayaBrain):
         return picked if picked in options else None
 
     async def generate(self, session, encoded, schemas, selected=None):
+        if selected in schemas and (direct := self.bind_deterministic(session, selected)):
+            from jsonschema import Draft202012Validator
+            if Draft202012Validator(schemas[selected]).is_valid(direct.args):
+                return "plan", [Node(direct, session.user_text)]
         if not selected and session.routing.get("resolved_tool") == "plan":
             if nodes := await self.bound_plan(session, encoded, schemas):
                 return "plan", nodes
@@ -1703,7 +1740,9 @@ class PilotLayaBrain(LayaBrain):
                                 from heyraspi.brain.slots import Context
                                 task = await self.public_query(session, Context(), Context(), serialize(fresh))
                             else:
-                                task = await self.finite_action(session, encoded, operation)
+                                task = self.bind_deterministic(session, operation)
+                                if task is None:
+                                    task = await self.finite_action(session, encoded, operation)
                             if task is not None:
                                 return "plan", [Node(task, session.user_text)]
                             return await self.generate(session, encoded, schemas, operation)
@@ -1737,6 +1776,8 @@ class PilotLayaBrain(LayaBrain):
         return await super().generate(session, encoded, schemas, selected)
 
     async def bind_actions(self, session, encoded, selected):
+        if direct := self.bind_deterministic(session, selected):
+            return [direct]
         if self.is_p3 and selected == "plan":
             # The native plan compiler owns plan boundaries. Do not replace a
             # multi-service request with a single read of named devices.

@@ -228,7 +228,8 @@ async def test_false_plan_mode_keeps_plan_then_compiles_group_operation():
     assert mode == "plan" and len(nodes) == 1
     assert nodes[0].task.args == {"action":"off", "entity_ids":["light.a", "light.b"]}
     await b.approve_plan(s, data, nodes)
-    assert s.routing["write_review"] == "accepted"
+    assert s.routing["write_review"] == "not_required"
+    assert s.routing["semantic_review_backend"] == "deterministic"
     assert s.routing["pilot_stages"][0]["choice"] == "plan"
     assert not any("Cuántas operaciones" in question for question, _, _ in b.engine.model.menus)
 
@@ -525,7 +526,8 @@ async def test_primary_plan_cannot_be_demoted_to_one_read():
     assert nodes[0].task.args == {"action": "off", "entity_ids": ["light.galeria"]}
     assert nodes[1].task.args == {"period": "tomorrow"}
     await b.approve_plan(s, data, nodes)
-    assert s.routing["write_review"] == "accepted"
+    assert s.routing["write_review"] == "not_required"
+    assert s.routing["semantic_review_backend"] == "deterministic"
 
 
 @pytest.mark.parametrize("text,expected", [

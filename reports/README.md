@@ -35,6 +35,8 @@ En Windows utiliza `make.cmd` con los mismos argumentos. El banco está en [`ben
 
 ## Evaluación del asistente P3 (Raspberry Pi, 11/12/2026)
 
+Las cifras siguientes corresponden al RC3 anterior a la revisión selectiva del commit 32. No se presentan como una medición de la nueva política hasta repetir las pruebas con los modelos y el hardware reales.
+
 El banco de IA es distinto de E1–E6. En el ensayo final RC3, 14/14 casos completos, 17 turnos, cero escrituras inesperadas detectadas, 4,994 s de latencia HTTP mediana y 8,810 s p95. Laya realizó 44 decisiones (0,625 s de mediana por llamada) y Qwen 17 llamadas. Se ejecutaron los dos modelos reales con vivienda y proveedores de ensayo. El primer turno incluye una carga de modelo considerablemente más lenta que las peticiones calientes.
 
 En la prueba manual posterior se usó la vivienda personal simulada con servicios reales (búsqueda, meteorología, noticias, bolsa y calendario): 24/28 correctas a la primera, tres parciales y un fallo completo según la evaluación de las respuestas compartidas. No fue una prueba física de MQTT ni de voz. Véanse [alcance, metodología y limitaciones](../docs/LAYA_P3.md) y [resultados agregados](../training/p3/metrics.json).

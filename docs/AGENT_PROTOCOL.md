@@ -8,7 +8,7 @@ El núcleo comparte un mismo contrato para los canales web, voz y Telegram. La i
 
 ## Contrato de decisión P3
 
-El envoltorio de decisión (pregunta cerrada, opciones etiquetadas y estado JSON) no es el protocolo de ejecución `raspi.agent.v1`. La clasificación baseline de P3 se comparte con el laboratorio en [laya_pilot_contract.py](../src/heyraspi/brain/laya_pilot_contract.py). La aplicación vincula entidades, valores, referencias y condiciones y, cuando hace falta, utiliza Qwen para completar o revisar la propuesta. El [modelo P3](LAYA_P3.md) no puede ejecutar herramientas por sí solo.
+El envoltorio de decisión (pregunta cerrada, opciones etiquetadas y estado JSON) no es el protocolo de ejecución `raspi.agent.v1`. La clasificación baseline de P3 se comparte con el laboratorio en [laya_pilot_contract.py](../src/heyraspi/brain/laya_pilot_contract.py). La aplicación vincula entidades, valores, referencias y condiciones y, cuando hace falta, utiliza Qwen para completar o revisar la propuesta. Con P3, la política de revisión selectiva registra `review_policy.backend` y `review_policy.reason`. Una correspondencia literal completa registra `semantic_review_backend=deterministic` y `write_review=not_required`; no es un recibo de ejecución. Las discrepancias bloquean el cambio y las propuestas no demostrables conservan la revisión de Qwen. Los permisos, el preflight y los ACK no cambian. El [modelo P3](LAYA_P3.md) no puede ejecutar herramientas por sí solo.
 
 Una puntuación alta no demuestra que la intención se haya interpretado correctamente; `APPLIED` acredita el resultado de la herramienta, no la interpretación de toda la petición.
 

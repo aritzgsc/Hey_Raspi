@@ -31,7 +31,7 @@
 
 Raspi recibe texto o audio, interpreta la intención y propone herramientas. El núcleo valida la identidad, los argumentos y el riesgo antes de ejecutar. Una orden física solo se presenta como aplicada cuando existe un recibo MQTT coherente con la petición; si falta evidencia, el asistente lo indica.
 
-La versión de entrega utiliza **LAYA RASPI P3**, un selector multilingüe ajustado específicamente para Raspi mediante 40.000 decisiones sintéticas de entrenamiento. La integración usa el contrato baseline, vincula argumentos al inventario y comprueba los resultados de las herramientas. Consulta el [entrenamiento, arquitectura de IA y evaluación](docs/LAYA_P3.md).
+La versión de entrega utiliza **LAYA RASPI P3**, un selector multilingüe ajustado específicamente para Raspi mediante 40.000 decisiones sintéticas de entrenamiento. La integración usa el contrato baseline, vincula argumentos al inventario y comprueba los resultados de las herramientas. La revisión selectiva permite ejecutar propuestas íntegramente verificadas por código sin una segunda inferencia generativa; Qwen resuelve dudas y sintetiza información. Consulta el [entrenamiento, arquitectura de IA y evaluación](docs/LAYA_P3.md).
 
 El procesamiento local evita depender de un servicio de IA remoto para interpretar órdenes domésticas. Las búsquedas e integraciones en línea siguen dependiendo de sus proveedores. Los modelos requieren una instalación y configuración propias.
 

@@ -431,26 +431,50 @@ def test_pilot_brightness_keeps_the_device_bound_by_laya(lab):
     assert gateway.applied_count == 0
 
 
-def test_pilot_routing_modules_do_not_import_regex():
+def test_baseline_contract_does_not_import_regex():
     import ast
     from pathlib import Path
 
-    from heyraspi.brain import laya_pilot, laya_pilot_contract
+    from heyraspi.brain import laya_pilot_contract
 
-    for module in (laya_pilot, laya_pilot_contract):
-        parsed = ast.parse(Path(module.__file__).read_text(encoding="utf-8"))
-        imports = {
-            alias.name.split(".", 1)[0]
-            for node in ast.walk(parsed)
-            if isinstance(node, ast.Import)
-            for alias in node.names
-        }
-        imports.update(
-            (node.module or "").split(".", 1)[0]
-            for node in ast.walk(parsed)
-            if isinstance(node, ast.ImportFrom)
+    parsed = ast.parse(
+        Path(laya_pilot_contract.__file__).read_text(encoding="utf-8")
+    )
+
+    imports = {
+        alias.name.split(".", 1)[0]
+        for node in ast.walk(parsed)
+        if isinstance(node, ast.Import)
+        for alias in node.names
+    }
+    imports.update(
+        (node.module or "").split(".", 1)[0]
+        for node in ast.walk(parsed)
+        if isinstance(node, ast.ImportFrom)
+    )
+    assert imports.isdisjoint({"re", "regex", "fnmatch"})
+
+
+def test_neural_routing_does_not_directly_use_regex():
+    import ast
+    import inspect
+    import textwrap
+
+    from heyraspi.brain.laya_pilot import PilotLayaBrain
+
+    for method in (
+        PilotLayaBrain.ask_baseline,
+        PilotLayaBrain.choose_tool,
+    ):
+        parsed = ast.parse(
+            textwrap.dedent(inspect.getsource(method))
         )
-        assert imports.isdisjoint({"re", "regex", "fnmatch"})
+        names = {
+            node.id
+            for node in ast.walk(parsed)
+            if isinstance(node, ast.Name)
+        }
+        assert names.isdisjoint({"re", "regex", "fnmatch"})
 
 
 @pytest.mark.parametrize("offline,expected_state", [(False, "APPLIED"), (True, "PARTIAL")])

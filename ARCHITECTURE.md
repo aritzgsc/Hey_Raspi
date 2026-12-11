@@ -27,15 +27,18 @@ La aplicación utiliza una Raspberry Pi 5 ARM64 con 4 GB. En una instalación de
 
 **P3** clasifica decisiones acotadas: modo, familia y operación. La integración nativa usa las mismas preguntas, orden de opciones y serialización baseline que el laboratorio, con el catálogo realmente disponible. La primera clasificación de una petición nueva no arrastra indiscriminadamente los turnos anteriores. Las referencias y aclaraciones se vinculan al estado de la sesión y al inventario antes de volver a decidir.
 
-**Qwen** completa los argumentos abiertos, recupera decisiones no resueltas, interpreta planes y revisa propuestas cuando corresponde. No se repiten decisiones ya determinadas sin necesidad. Los analizadores de argumentos conservan destinos, cantidades, intervalos y condiciones explícitos. El núcleo verifica catálogo, esquema, identidad, riesgo, autorización, dependencias y recibos. La revisión de Qwen no sustituye a estas comprobaciones.
+**Qwen** recupera decisiones no resueltas, completa argumentos no vinculables literalmente, revisa propuestas no certificadas y sintetiza fuentes o conversación. La política selectiva de P3 usa analizadores completos y el inventario para certificar la correspondencia de una propuesta. Si se demuestra, no hay una revisión generativa redundante; una discrepancia literal no se autoriza. Los casos no demostrables conservan la revisión existente. El núcleo verifica siempre catálogo, esquema, identidad, riesgo, autorización, dependencias y recibos; la revisión semántica no sustituye estas comprobaciones.
 
 ```mermaid
 flowchart TD
     A[Texto o STT] --> B[Peticion actual y contexto pertinente]
     B --> C[P3 ONNX: modo / familia / operacion]
     C --> D[Argumentos, referencias y plan]
-    D --> E[Qwen local: recuperacion / revision / sintesis]
-    E --> F[Nucleo: esquema, permisos y condiciones]
+    D --> J{Correspondencia completa verificable?}
+    J -->|Si| F[Nucleo: esquema, permisos y condiciones]
+    J -->|No demostrada| E[Qwen local: recuperacion / revision / sintesis]
+    J -->|Discrepancia| I[Aclaracion / conversacion / no actuar]
+    E --> F
     F --> G[Herramientas y gateway]
     G --> H[Recibos, fuentes y respuesta]
     C --> I[Aclaracion / conversacion / no actuar]
